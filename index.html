@@ -1,9 +1,9 @@
-<<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mascota Virtual - Ciclón 2014 + Minijuegos + Reinicio</title>
+  <title>Mascota Virtual - Ciclón 2014 (100% Sin Wi-Fi)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     html, body { width: 100%; min-height: 100vh; min-height: 100dvh; }
@@ -44,11 +44,12 @@
     .estado-emoji-badge { position: absolute; top: 7px; right: 7px; background-color: rgba(255,255,255,0.92); border: 2px solid #1d4ed8; border-radius: 999px; padding: 3px 9px; display: inline-flex; align-items: center; gap: 4px; z-index: 5; user-select: none; }
     .estado-emoji-icono { font-size: 1.15rem; line-height: 1; }
     .estado-emoji-texto { font-size: 0.64rem; font-weight: 800; color: #0f2964; text-transform: uppercase; }
+    .offline-pill { position: absolute; top: 7px; left: 7px; background-color: #09193d; color: #86efac; border: 1.5px solid #22c55e; border-radius: 999px; padding: 2px 7px; font-size: 0.6rem; font-weight: 800; z-index: 5; user-select: none; }
 
-    /* AVATAR REAL */
+    /* AVATAR 100% OFFLINE */
     .jugador-visual { display: flex; flex-direction: column; align-items: center; justify-content: center; animation: respirar-jugador 2.5s infinite ease-in-out; transition: transform 0.3s; }
     .jugador-visual.saltando { animation: salto-feliz 0.35s ease; }
-    .avatar-cabeza-img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: top; margin-bottom: -15px; z-index: 2; border: 3px solid #09193d; box-shadow: 0 4px 10px rgba(0,0,0,0.35); background-color: #ffffff; }
+    .avatar-cabeza-img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin-bottom: -15px; z-index: 2; border: 3px solid #09193d; box-shadow: 0 4px 10px rgba(0,0,0,0.35); background-color: #ffffff; }
     .avatar-camiseta { width: 78px; height: 82px; border-radius: 14px 14px 6px 6px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 2.2rem; font-family: 'Impact', sans-serif; text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; border: 3px solid #09193d; box-shadow: 0 6px 12px rgba(15,41,100,0.3); z-index: 1; }
     .avatar-camiseta.campo { background: repeating-linear-gradient(90deg, #0f2964 0px, #0f2964 18px, #dc2626 18px, #dc2626 36px); }
     .avatar-camiseta.arquero { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); }
@@ -153,12 +154,13 @@
     
     /* ================= PANTALLA SELECCIÓN ================= */
     #pantalla-seleccion { background: linear-gradient(135deg, #0f2964 0%, #09193d 50%, #dc2626 100%); position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; padding: 20px; overflow-y: auto; }
-    .seleccion-titulo { color: #fde047; text-align: center; font-size: 1.6rem; font-weight: 900; margin-bottom: 5px; text-shadow: 2px 2px 0 #0f2964; }
+    .seleccion-titulo { color: #fde047; text-align: center; font-size: 1.6rem; font-weight: 900; margin-bottom: 4px; text-shadow: 2px 2px 0 #0f2964; }
+    .badge-sin-wifi { background: #064e3b; color: #86efac; border: 1.5px solid #22c55e; border-radius: 999px; padding: 3px 12px; font-size: 0.74rem; font-weight: 800; margin-bottom: 8px; }
     .seleccion-subtitulo { color: #ffffff; text-align: center; font-size: 0.9rem; font-weight: 600; margin-bottom: 15px; }
     .grid-campeones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; max-width: 400px; margin-bottom: 15px; }
-    .btn-campeon { background: rgba(255,255,255,0.1); border: 3px solid #facc15; border-radius: 16px; padding: 12px; color: white; display: flex; flex-direction: column; align-items: center; gap: 5px; backdrop-filter: blur(5px); }
+    .btn-campeon { background: rgba(255,255,255,0.12); border: 3px solid #facc15; border-radius: 16px; padding: 12px; color: white; display: flex; flex-direction: column; align-items: center; gap: 5px; }
     .btn-campeon:hover { background: rgba(255,255,255,0.25); transform: scale(1.02); border-color: #ffffff; }
-    .cara-btn { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #fde047; margin-bottom: 2px; box-shadow: 0 4px 6px rgba(0,0,0,0.5); }
+    .cara-btn { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #fde047; margin-bottom: 2px; box-shadow: 0 4px 6px rgba(0,0,0,0.5); background: #0f2964; }
     .btn-campeon .pos { font-size: 0.75rem; background: #0f2964; padding: 2px 8px; border-radius: 10px; border: 1px solid #60a5fa; }
     .btn-campeon .nom { font-size: 1.1rem; font-weight: 900; letter-spacing: 1px; }
     .btn-campeon .dor { font-size: 1.4rem; color: #fde047; font-family: 'Impact', sans-serif; margin-top: -5px; }
@@ -186,6 +188,7 @@
   <!-- PANTALLA SELECCIÓN -->
   <div id="pantalla-seleccion">
     <h1 class="seleccion-titulo">🏆 EL CICLÓN 🏆</h1>
+    <div class="badge-sin-wifi">📴 MODO OFFLINE · FUNCIONA SIN WI-FI NI DATOS</div>
     <p class="seleccion-subtitulo">Elegí quién arranca (¡El plantel rota cada 2 minutos!)</p>
     
     <div id="grid-campeones" class="grid-campeones"></div>
@@ -194,7 +197,6 @@
       <h3>👤 Crear Jugador Personalizado</h3>
       <input type="text" id="custom-nombre" class="input-custom" placeholder="Nombre (Ej. MESSI, VOS, ETC)">
       <input type="number" id="custom-dorsal" class="input-custom" placeholder="Número de camiseta (Ej. 10)">
-      <input type="text" id="custom-foto" class="input-custom" placeholder="Link de foto (opcional)...">
       <select id="custom-pos" class="input-custom">
         <option value="campo">Jugador de Campo (Azulgrana)</option>
         <option value="arquero">Arquero (Verde)</option>
@@ -203,7 +205,7 @@
     </div>
     
     <div style="width:100%; max-width:400px; background:rgba(255,255,255,0.95); padding:12px; border-radius:14px; border:2px solid #facc15;">
-      <label style="font-size:0.82rem; font-weight:800; color:#0f2964; display:block; text-align:center;">🔑 Abrir con código corto desde cualquier dispositivo:</label>
+      <label style="font-size:0.82rem; font-weight:800; color:#0f2964; display:block; text-align:center;">🔑 Abrir con código corto (sin internet):</label>
       <div style="display:flex; gap:6px; margin-top:6px;">
         <input type="text" id="input-cargar-inicio" placeholder="Ej: CICLON2014 o CASLA-10-..." style="flex:1; padding:7px; border-radius:9px; border:2px solid #1d4ed8; font-weight:800; text-transform:uppercase; font-size:0.8rem;">
         <button type="button" onclick="cargarCodigoDesdeInicio()" style="padding:7px 12px; background:#1e3a8a; border-color:#0f2964;">Entrar</button>
@@ -230,6 +232,7 @@
       </div>
 
       <div class="screen">
+        <div class="offline-pill" title="100% sin internet">📴 SIN WI-FI</div>
         <div id="badge-estado-emoji" class="estado-emoji-badge" title="Estado general"><span id="emoji-estado-icono">🤩</span><span id="emoji-estado-texto">Feliz</span></div>
         <div id="objeto-flotante" class="objeto-volando">🥐</div>
         
@@ -298,9 +301,9 @@
 
       <!-- GUARDADO CON CÓDIGO CORTO -->
       <section id="panel-guardado" class="tienda-overlay">
-        <div class="tienda-header"><h2>🔑 Código Multidispositivo</h2><button id="btn-cerrar-guardado" class="btn-cerrar-tienda" type="button">Salir ✕</button></div>
+        <div class="tienda-header"><h2>🔑 Código Offline</h2><button id="btn-cerrar-guardado" class="btn-cerrar-tienda" type="button">Salir ✕</button></div>
         <div style="display:flex; flex-direction:column; gap:7px;">
-          <label style="font-size:0.78rem; font-weight:800; color:#0f2964;">Tu código corto de mascota (Copialo o anotalo):</label>
+          <label style="font-size:0.78rem; font-weight:800; color:#0f2964;">Tu código corto de mascota (funciona sin internet):</label>
           <input type="text" id="texto-exportar" class="codigo-corto-input" readonly>
           <button id="btn-copiar-codigo" type="button" style="background:#1e3a8a;">📋 Copiar Código Corto</button>
           <hr style="margin:3px 0;">
@@ -433,17 +436,72 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'casla_mega_corto';
-    const urlFoto = (n) => `https://tse1.mm.bing.net/th?q=cara+de+${n}+san+lorenzo+2014&w=150&h=150&c=7&rs=1&p=0`;
-    
+    const STORAGE_KEY = 'casla_mega_offline';
+
+    // =========================================================================
+    // RETRATOS SVG INTEGRADOS (100% OFFLINE - SIN INTERNET NI ENLACES EXTERNOS)
+    // =========================================================================
+    function crearAvatarOffline({ piel = '#f1c27d', pelo = '#2c1b10', barba = 'none', estiloPelo = 'corto', vincha = false, arquero = false, dorsal = '10' }) {
+      const fondo = arquero
+        ? `<rect width="120" height="120" fill="#14532d"/><circle cx="60" cy="60" r="56" fill="#16a34a" opacity="0.35"/>`
+        : `<rect width="120" height="120" fill="#0f2964"/><rect x="20" y="0" width="20" height="120" fill="#dc2626" opacity="0.55"/><rect x="60" y="0" width="20" height="120" fill="#dc2626" opacity="0.55"/><rect x="100" y="0" width="20" height="120" fill="#dc2626" opacity="0.55"/>`;
+
+      let svgPelo = '';
+      if (estiloPelo === 'rapado') {
+        svgPelo = `<path d="M31 52 Q60 22 89 52 Q85 28 60 28 Q35 28 31 52 Z" fill="${pelo}" opacity="0.85"/>`;
+      } else if (estiloPelo === 'largo') {
+        svgPelo = `<path d="M24 62 Q22 22 60 20 Q98 22 96 62 L90 74 Q88 42 60 40 Q32 42 30 74 Z" fill="${pelo}"/>`;
+      } else if (estiloPelo === 'jopo') {
+        svgPelo = `<path d="M28 54 Q26 20 64 16 Q96 20 92 54 Q84 36 60 36 Q36 36 28 54 Z" fill="${pelo}"/>`;
+      } else {
+        svgPelo = `<path d="M29 54 Q30 22 60 22 Q90 22 91 54 Q82 37 60 37 Q38 37 29 54 Z" fill="${pelo}"/>`;
+      }
+
+      let svgBarba = '';
+      if (barba === 'completa') {
+        svgBarba = `<path d="M32 66 Q34 98 60 100 Q86 98 88 66 Q80 82 60 82 Q40 82 32 66 Z" fill="${pelo}" opacity="0.9"/><path d="M46 78 Q60 74 74 78" stroke="${pelo}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      } else if (barba === 'candado') {
+        svgBarba = `<path d="M45 77 Q60 73 75 77 M48 86 Q60 95 72 86" stroke="${pelo}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+      } else if (barba === 'sombra') {
+        svgBarba = `<path d="M34 68 Q38 95 60 97 Q82 95 86 68 Q78 84 60 84 Q42 84 34 68 Z" fill="${pelo}" opacity="0.32"/>`;
+      }
+
+      const svgVincha = vincha
+        ? `<rect x="30" y="42" width="60" height="6" rx="3" fill="#dc2626"/><line x1="30" y1="45" x2="90" y2="45" stroke="#0f2964" stroke-width="2"/>`
+        : '';
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        ${fondo}
+        <rect x="46" y="84" width="28" height="24" rx="8" fill="${piel}"/>
+        <circle cx="31" cy="64" r="6" fill="${piel}"/>
+        <circle cx="89" cy="64" r="6" fill="${piel}"/>
+        <rect x="32" y="30" width="56" height="64" rx="28" fill="${piel}"/>
+        ${svgPelo}
+        ${svgVincha}
+        <path d="M40 53 Q47 50 53 53" stroke="${pelo}" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M67 53 Q73 50 80 53" stroke="${pelo}" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="47" cy="60" r="3.5" fill="#111827"/>
+        <circle cx="73" cy="60" r="3.5" fill="#111827"/>
+        <circle cx="48" cy="59" r="1.1" fill="#ffffff"/>
+        <circle cx="74" cy="59" r="1.1" fill="#ffffff"/>
+        <path d="M60 60 L57 70 L62 71" stroke="#c58c52" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        ${svgBarba}
+        <path d="M49 81 Q60 89 71 81" stroke="#7f1d1d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="82" y="88" width="30" height="22" rx="8" fill="#09193d" stroke="#fde047" stroke-width="2"/>
+        <text x="97" y="104" font-family="Arial, sans-serif" font-size="13" font-weight="900" fill="#fde047" text-anchor="middle">${dorsal}</text>
+      </svg>`;
+
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
     const JUGADORES_BASE = {
-      torrico: { id: 'torrico', nombre: 'TORRICO', dorsal: '12', pos: 'Arquero 🧤', img: urlFoto('sebastian+torrico') },
-      kannemann: { id: 'kannemann', nombre: 'KANNEMANN', dorsal: '14', pos: 'Defensor 🛡️', img: urlFoto('walter+kannemann') },
-      mercier: { id: 'mercier', nombre: 'MERCIER', dorsal: '5', pos: 'Volante 🛑', img: urlFoto('juan+ignacio+mercier') },
-      ortigoza: { id: 'ortigoza', nombre: 'ORTIGOZA', dorsal: '20', pos: 'Mediocentro 🎯', img: urlFoto('nestor+ortigoza') },
-      romagnoli: { id: 'romagnoli', nombre: 'ROMAGNOLI', dorsal: '10', pos: 'Enganche 🪄', img: urlFoto('pipi+romagnoli') },
-      piatti: { id: 'piatti', nombre: 'PIATTI', dorsal: '28', pos: 'Volante Of. ⚡', img: urlFoto('ignacio+piatti') },
-      matos: { id: 'matos', nombre: 'MATOS', dorsal: '26', pos: 'Delantero ⚽', img: urlFoto('mauro+matos') }
+      torrico:   { id: 'torrico',   nombre: 'TORRICO',   dorsal: '12', pos: 'Arquero 🧤',     img: crearAvatarOffline({ piel: '#eeb882', pelo: '#3b2416', barba: 'sombra',   estiloPelo: 'corto',  arquero: true, dorsal: '12' }) },
+      kannemann: { id: 'kannemann', nombre: 'KANNEMANN', dorsal: '14', pos: 'Defensor 🛡️',    img: crearAvatarOffline({ piel: '#f3c697', pelo: '#4a2e1b', barba: 'sombra',   estiloPelo: 'largo',  dorsal: '14' }) },
+      mercier:   { id: 'mercier',   nombre: 'MERCIER',   dorsal: '5',  pos: 'Volante 🛑',     img: crearAvatarOffline({ piel: '#e0a972', pelo: '#1f1510', barba: 'candado',  estiloPelo: 'corto',  dorsal: '5' }) },
+      ortigoza:  { id: 'ortigoza',  nombre: 'ORTIGOZA',  dorsal: '20', pos: 'Mediocentro 🎯', img: crearAvatarOffline({ piel: '#dca36c', pelo: '#1c1917', barba: 'completa', estiloPelo: 'rapado', dorsal: '20' }) },
+      romagnoli: { id: 'romagnoli', nombre: 'ROMAGNOLI', dorsal: '10', pos: 'Enganche 🪄',    img: crearAvatarOffline({ piel: '#f5cba0', pelo: '#5c3a21', barba: 'none',     estiloPelo: 'corto',  vincha: true, dorsal: '10' }) },
+      piatti:    { id: 'piatti',    nombre: 'PIATTI',    dorsal: '28', pos: 'Volante Of. ⚡', img: crearAvatarOffline({ piel: '#eab682', pelo: '#231710', barba: 'sombra',   estiloPelo: 'jopo',   dorsal: '28' }) },
+      matos:     { id: 'matos',     nombre: 'MATOS',     dorsal: '26', pos: 'Delantero ⚽',   img: crearAvatarOffline({ piel: '#e2ab75', pelo: '#1e1612', barba: 'completa', estiloPelo: 'corto',  dorsal: '26' }) }
     };
 
     const DORSAL_A_ID = { '12': 'torrico', '14': 'kannemann', '5': 'mercier', '20': 'ortigoza', '10': 'romagnoli', '28': 'piatti', '26': 'matos' };
@@ -480,7 +538,7 @@
     };
 
     // =========================================================================
-    // MOTOR DE AUDIO DE ESTADIO (¡GOOOOOOOOL! EN LA CANCHA)
+    // MOTOR DE AUDIO DE ESTADIO (100% OFFLINE CON WEB AUDIO API)
     // =========================================================================
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
@@ -715,7 +773,7 @@
       DOM.gridCampeones.innerHTML = '';
       Object.values(JUGADORES).forEach(j => {
         if (j.id === 'custom') return;
-        DOM.gridCampeones.innerHTML += `<button class="btn-campeon" type="button" onclick="seleccionarMascota('${j.id}', ${mascotaActiva !== null})"><img src="${j.img}" class="cara-btn"><span class="pos">${j.pos}</span><span class="nom">${j.nombre}</span><span class="dor">${j.dorsal}</span></button>`;
+        DOM.gridCampeones.innerHTML += `<button class="btn-campeon" type="button" onclick="seleccionarMascota('${j.id}', ${mascotaActiva !== null})"><img src="${j.img}" class="cara-btn" alt="${j.nombre}"><span class="pos">${j.pos}</span><span class="nom">${j.nombre}</span><span class="dor">${j.dorsal}</span></button>`;
       });
     }
     renderizarBotonesSeleccion();
@@ -723,9 +781,18 @@
     function crearJugadorCustom() {
       const nom = document.getElementById('custom-nombre').value.toUpperCase().trim() || 'JUGADOR';
       const dor = document.getElementById('custom-dorsal').value || '10';
-      const fot = document.getElementById('custom-foto').value.trim() || `https://ui-avatars.com/api/?name=${encodeURIComponent(nom)}&background=0f2964&color=fde047&size=150`;
       const pos = document.getElementById('custom-pos').value;
-      JUGADORES['custom'] = { id: 'custom', nombre: nom, dorsal: dor, pos: pos==='arquero'?'Arquero 🧤':'Jugador ⚽', img: fot };
+      const esArquero = pos === 'arquero';
+      const fot = crearAvatarOffline({
+        piel: '#f1c27d',
+        pelo: '#1f2937',
+        barba: 'none',
+        estiloPelo: 'jopo',
+        vincha: !esArquero,
+        arquero: esArquero,
+        dorsal: String(dor).slice(0, 3)
+      });
+      JUGADORES['custom'] = { id: 'custom', nombre: nom, dorsal: dor, pos: esArquero ? 'Arquero 🧤' : 'Jugador ⚽', img: fot };
       if (!listaIdsJugadores.includes('custom')) listaIdsJugadores.push('custom');
       seleccionarMascota('custom', mascotaActiva !== null);
     }
@@ -867,7 +934,6 @@
 
       document.getElementById('custom-nombre').value = '';
       document.getElementById('custom-dorsal').value = '';
-      document.getElementById('custom-foto').value = '';
       document.getElementById('input-cargar-inicio').value = '';
       document.getElementById('msg-inicio').textContent = '✅ Partida reiniciada de fábrica. ¡Elegí tu jugador!';
 
@@ -878,7 +944,7 @@
     };
 
     // =========================================================================
-    // CÓDIGO CORTO Y SIMPLE PARA ABRIR DESDE TODOS LOS DISPOSITIVOS
+    // CÓDIGO CORTO Y SIMPLE (100% OFFLINE ENTRE DISPOSITIVOS)
     // =========================================================================
     function aplicarInventarioCompacto(invStr) {
       ORDEN_INV.forEach((k, idx) => {
@@ -911,18 +977,16 @@
       const texto = raw.trim();
       const clave = texto.toUpperCase();
 
-      // 1. Claves rápidas temáticas (CICLON2014, BOEDO10, SANLORENZO, CUERVO)
       if (CLAVES_RAPIDAS[clave]) {
         const preset = CLAVES_RAPIDAS[clave];
         comida = preset.c; energia = preset.e; alegria = preset.a; monedas = preset.m;
         aplicarInventarioCompacto(preset.inv);
         seleccionarMascota(preset.p, true);
-        DOM.msj.textContent = `🔑 ¡Clave ${clave} activada!`;
+        DOM.msj.textContent = `🔑 ¡Clave ${clave} activada sin Wi-Fi!`;
         actualizarUI();
         return true;
       }
 
-      // 2. Código corto CASLA-<DORSAL>-<COMIDA>-<ENERGIA>-<ALEGRIA>-<MONEDAS>-<MOCHILA>[-<NOMBRE>]
       if (clave.startsWith('CASLA-')) {
         const p = clave.split('-');
         if (p.length >= 6) {
@@ -944,20 +1008,19 @@
             const nomCustom = p[7] || `JUGADOR ${dorsal}`;
             JUGADORES['custom'] = {
               id: 'custom', nombre: nomCustom, dorsal: dorsal, pos: 'Jugador ⚽',
-              img: `https://ui-avatars.com/api/?name=${encodeURIComponent(nomCustom)}&background=0f2964&color=fde047&size=150`
+              img: crearAvatarOffline({ piel: '#f1c27d', pelo: '#1f2937', estiloPelo: 'jopo', vincha: true, dorsal: String(dorsal).slice(0, 3) })
             };
             if (!listaIdsJugadores.includes('custom')) listaIdsJugadores.push('custom');
             idJugador = 'custom';
           }
 
           seleccionarMascota(idJugador, true);
-          DOM.msj.textContent = '✅ ¡Mascota cargada con tu código corto!';
+          DOM.msj.textContent = '✅ ¡Mascota cargada sin internet!';
           actualizarUI();
           return true;
         }
       }
 
-      // 3. Compatibilidad con códigos anteriores en Base64
       try {
         const d = JSON.parse(atob(texto));
         if (d.c !== undefined) comida = d.c;
@@ -994,7 +1057,11 @@
     document.getElementById('btn-copiar-codigo').onclick = () => {
       const inp = document.getElementById('texto-exportar');
       inp.select();
-      navigator.clipboard.writeText(inp.value);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(inp.value).catch(() => document.execCommand('copy'));
+      } else {
+        document.execCommand('copy');
+      }
       document.getElementById('msg-guardado').textContent = '✅ ¡Código corto copiado!';
     };
     document.getElementById('btn-cargar-codigo').onclick = () => {
@@ -1012,7 +1079,7 @@
     document.querySelectorAll('.btn-tab').forEach(btn => btn.onclick = () => { document.querySelectorAll('.btn-tab').forEach(b=>b.classList.remove('activa')); document.querySelectorAll('.tienda-lista').forEach(l=>l.classList.remove('activa')); btn.classList.add('activa'); document.getElementById(btn.id.replace('tab-', 'lista-')).classList.add('activa'); });
 
     // =========================================================================
-    // MINIJUEGOS
+    // MINIJUEGOS (100% OFFLINE)
     // =========================================================================
     function abrirPanel(id) { if(energia<20 || alegria<=30) return actualizarUI(); document.getElementById(id).classList.add('abierta'); }
     function cerrarPanel(id) { document.getElementById(id).classList.remove('abierta'); actualizarUI(); }
@@ -1076,26 +1143,4 @@
     document.getElementById('btn-reintentar-autos').onclick = document.getElementById('btn-autos').onclick;
 
     // CIRCUITO GT
-    let cirJ={act:false,ang:-Math.PI/2,des:0,tiem:34,giI:false,giD:false,pro:0,id:null,lt:0}; const cvC=document.getElementById('canvas-circuito'), cxC=cvC.getContext('2d');
-    function drawCir(ts) { if(!cirJ.act)return; const dt=Math.min(0.05,(ts-(cirJ.lt||ts))/1000); cirJ.lt=ts; cirJ.tiem-=dt; if(cirJ.giI)cirJ.des-=44*dt; else if(cirJ.giD)cirJ.des+=44*dt; else cirJ.des+=5*dt; cirJ.des=Math.max(-28,Math.min(28,cirJ.des)); const v = Math.abs(cirJ.des)>18?0.6:1.2; cirJ.ang+=1.4*v*dt; cirJ.pro+=1.4*v*dt; cxC.fillStyle='#15803d'; cxC.fillRect(0,0,294,205); cxC.strokeStyle='#1e293b'; cxC.lineWidth=36; cxC.beginPath(); cxC.ellipse(147,103,104,63,0,0,Math.PI*2); cxC.stroke(); const px=147+Math.cos(cirJ.ang)*(104+cirJ.des), py=103+Math.sin(cirJ.ang)*(63+cirJ.des); cxC.save(); cxC.translate(px,py); cxC.rotate(cirJ.ang+Math.PI); cxC.fillStyle='#dc2626'; cxC.fillRect(-7,-12,14,24); cxC.restore(); document.getElementById('circuito-tiempo').textContent=`⏱️ ${Math.max(0,cirJ.tiem).toFixed(1)}s`; if(cirJ.pro>=Math.PI*6)return finCir(true); if(cirJ.tiem<=0)return finCir(false); cirJ.id=requestAnimationFrame(drawCir); }
-    document.getElementById('btn-circuito').onclick = () => { abrirPanel('panel-circuito'); cirJ={act:true,ang:-Math.PI/2,des:0,tiem:34,giI:false,giD:false,pro:0,id:requestAnimationFrame(drawCir),lt:0}; document.getElementById('circuito-controles').style.display='grid'; document.getElementById('btn-reintentar-circuito').style.display='none'; };
-    document.getElementById('btn-cerrar-circuito').onclick = () => { cirJ.act=false; cerrarPanel('panel-circuito'); };
-    const bI=document.getElementById('btn-circuito-izq'), bD=document.getElementById('btn-circuito-der');
-    bI.onpointerdown=(e)=>{e.preventDefault();cirJ.giI=true;}; bI.onpointerup=bI.onpointerleave=()=>cirJ.giI=false; bD.onpointerdown=(e)=>{e.preventDefault();cirJ.giD=true;}; bD.onpointerup=bD.onpointerleave=()=>cirJ.giD=false;
-    function finCir(g) { cirJ.act=false; document.getElementById('circuito-controles').style.display='none'; document.getElementById('btn-reintentar-circuito').style.display='block'; energia=Math.max(0,energia-12); sndGolCancha(); if(g){monedas+=45;alegria=Math.min(100,alegria+25);animarSalto();}else{monedas=Math.max(0,monedas-40);} actualizarUI(); }
-    document.getElementById('btn-reintentar-circuito').onclick = document.getElementById('btn-circuito').onclick;
-
-    // ESCONDIDAS
-    let escJ={act:false,ronda:1,seg:5,tId:null};
-    document.getElementById('btn-escondidas').onclick = () => { abrirPanel('panel-escondidas'); startEsc(); };
-    function startEsc(){ clearInterval(escJ.tId); escJ={act:true,ronda:1,seg:5,tId:setInterval(()=>{escJ.seg--;document.getElementById('escondidas-tiempo').textContent=`⏱️ ${Math.max(0,escJ.seg)}s`;if(escJ.seg<=0)finEsc(false);},1000)}; document.getElementById('escondidas-ronda').textContent='🎯 Ronda 1/3'; document.getElementById('escondidas-tiempo').textContent='⏱️ 5s'; document.getElementById('btn-reintentar-escondidas').style.display='none'; document.querySelectorAll('.btn-escondite').forEach(b=>{b.style.background='#fff';b.disabled=false;}); }
-    document.getElementById('btn-cerrar-escondidas').onclick = () => { escJ.act=false; clearInterval(escJ.tId); cerrarPanel('panel-escondidas'); };
-    document.querySelectorAll('.btn-escondite').forEach(b=>b.onclick=(e)=>{ if(!escJ.act)return; escJ.act=false; clearInterval(escJ.tId); document.querySelectorAll('.btn-escondite').forEach(x=>x.disabled=true); e.currentTarget.style.background='#dbeafe'; sndGolCancha(); if(Math.random()<0.3){ setTimeout(()=>finEsc(false), 800); } else { monedas+=5; e.currentTarget.style.background='#dcfce7'; actualizarUI(); if(escJ.ronda<3){ escJ.ronda++; setTimeout(()=>{escJ.act=true;escJ.seg=5;document.getElementById('escondidas-ronda').textContent=`🎯 Ronda ${escJ.ronda}/3`;document.querySelectorAll('.btn-escondite').forEach(x=>{x.style.background='#fff';x.disabled=false;}); escJ.tId=setInterval(()=>{escJ.seg--;document.getElementById('escondidas-tiempo').textContent=`⏱️ ${Math.max(0,escJ.seg)}s`;if(escJ.seg<=0)finEsc(false);},1000);}, 1000); } else { setTimeout(()=>finEsc(true), 800); } } });
-    function finEsc(g){ escJ.act=false; clearInterval(escJ.tId); document.getElementById('btn-reintentar-escondidas').style.display='block'; energia=Math.max(0,energia-10); sndGolCancha(); if(g){monedas+=30;alegria=Math.min(100,alegria+25);animarSalto();}else{monedas=Math.max(0,monedas-40);} actualizarUI(); }
-    document.getElementById('btn-reintentar-escondidas').onclick = startEsc;
-
-    // INICIO APP
-    cargarAuto();
-  </script>
-</body>
-</html>
+    let cirJ={act:false,ang:-Math.
