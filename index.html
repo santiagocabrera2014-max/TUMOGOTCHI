@@ -1,0 +1,1101 @@
+<<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mascota Virtual - Ciclón 2014 + Minijuegos + Reinicio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    html, body { width: 100%; min-height: 100vh; min-height: 100dvh; }
+    body { background: radial-gradient(circle at top, #dbeafe 0%, #bfdbfe 60%, #93c5fd 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 32px 16px 20px; overflow-x: hidden; }
+
+    /* Moneda amarilla */
+    .moneda-amarilla { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fef9c3 0%, #fde047 45%, #facc15 80%, #eab308 100%); border: 2px solid #a16207; box-shadow: 0 1px 3px rgba(0,0,0,0.28), inset 0 1px 2px rgba(255,255,255,0.85); color: #854d0e; font-size: 10px; font-weight: 900; line-height: 1; vertical-align: -3px; flex-shrink: 0; user-select: none; }
+    .moneda-amarilla::after { content: '$'; }
+
+    /* Huevo decorativo con animación constante de agrandarse y achicarse */
+    .huevo-san-lorenzo {
+      position: relative; width: 100%; max-width: 465px; margin: auto; padding: 52px 32px 42px;
+      border-radius: 50% 50% 45% 45% / 58% 58% 42% 42%;
+      background-image: radial-gradient(circle at 28% 18%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.04) 42%, rgba(9,25,61,0.35) 100%), repeating-linear-gradient(90deg, #0f2964 0px, #0f2964 28px, #dc2626 28px, #dc2626 56px);
+      border: 6px solid #09193d; box-shadow: 0 18px 38px rgba(15,41,100,0.35), inset 0 6px 14px rgba(255,255,255,0.35), inset 0 -10px 18px rgba(9,25,61,0.45);
+      display: none; flex-direction: column; align-items: center;
+      animation: latido-huevo 1.8s infinite ease-in-out;
+      will-change: transform;
+    }
+
+    @keyframes latido-huevo {
+      0%, 100% { transform: scale(0.96); }
+      50% { transform: scale(1.04); }
+    }
+
+    .huevo-san-lorenzo::before { content: ''; position: absolute; top: -22px; left: 50%; transform: translateX(-50%); width: 34px; height: 26px; border: 5px solid #cbd5e1; border-radius: 50%; box-shadow: 0 3px 6px rgba(15,23,42,0.3); }
+    .emblema-casla { background-color: #09193d; color: #ffffff; border: 2px solid #dc2626; border-radius: 999px; padding: 4px 14px; font-size: 0.72rem; font-weight: 800; letter-spacing: 1.5px; margin-bottom: 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.28); user-select: none; }
+    .emblema-casla span { color: #f87171; }
+    .dorsal-jugador { margin-top: 10px; font-family: 'Impact', sans-serif; font-size: 1.55rem; font-weight: 900; letter-spacing: 2px; color: #ffffff; text-transform: uppercase; text-shadow: -2px -2px 0 #09193d, 2px -2px 0 #09193d, -2px 2px 0 #09193d, 2px 2px 0 #09193d, 0px 4px 8px rgba(0,0,0,0.45); user-select: none; line-height: 1; }
+    .dorsal-jugador span { color: #fde047; }
+
+    .tamagotchi-card { position: relative; background-color: rgba(239,246,255,0.96); border: 4px solid #1d4ed8; outline: 3px solid #dc2626; border-radius: 26px; box-shadow: 0 10px 24px rgba(9,25,61,0.35); width: 100%; max-width: 348px; padding: 15px 14px; text-align: center; overflow: hidden; }
+    .header-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+    h1 { color: #0f2964; font-size: 0.95rem; text-align: left; line-height: 1.2; }
+    .monedas-badge { background-color: #0f2964; color: #fde047; border: 2px solid #facc15; border-radius: 999px; padding: 4px 10px; font-size: 0.84rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 5px rgba(15,41,100,0.25); }
+
+    .screen { position: relative; background-color: #bfdbfe; border: 3px solid #1d4ed8; border-radius: 18px; padding: 15px 6px 6px; margin-bottom: 6px; display: flex; justify-content: center; align-items: center; overflow: hidden; min-height: 145px; }
+    .estado-emoji-badge { position: absolute; top: 7px; right: 7px; background-color: rgba(255,255,255,0.92); border: 2px solid #1d4ed8; border-radius: 999px; padding: 3px 9px; display: inline-flex; align-items: center; gap: 4px; z-index: 5; user-select: none; }
+    .estado-emoji-icono { font-size: 1.15rem; line-height: 1; }
+    .estado-emoji-texto { font-size: 0.64rem; font-weight: 800; color: #0f2964; text-transform: uppercase; }
+
+    /* AVATAR REAL */
+    .jugador-visual { display: flex; flex-direction: column; align-items: center; justify-content: center; animation: respirar-jugador 2.5s infinite ease-in-out; transition: transform 0.3s; }
+    .jugador-visual.saltando { animation: salto-feliz 0.35s ease; }
+    .avatar-cabeza-img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: top; margin-bottom: -15px; z-index: 2; border: 3px solid #09193d; box-shadow: 0 4px 10px rgba(0,0,0,0.35); background-color: #ffffff; }
+    .avatar-camiseta { width: 78px; height: 82px; border-radius: 14px 14px 6px 6px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 2.2rem; font-family: 'Impact', sans-serif; text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; border: 3px solid #09193d; box-shadow: 0 6px 12px rgba(15,41,100,0.3); z-index: 1; }
+    .avatar-camiseta.campo { background: repeating-linear-gradient(90deg, #0f2964 0px, #0f2964 18px, #dc2626 18px, #dc2626 36px); }
+    .avatar-camiseta.arquero { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); }
+
+    @keyframes respirar-jugador { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.02); } }
+    @keyframes salto-feliz { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+    .objeto-volando { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 2.2rem; pointer-events: none; opacity: 0; z-index: 6; }
+    .animar-objeto { animation: usar-objeto 0.65s ease-out forwards; }
+    @keyframes usar-objeto { 0% { opacity: 1; transform: translate(-50%, 10px) scale(1.1); } 55% { opacity: 1; transform: translate(-50%, -48px) scale(1.25); } 100% { opacity: 0; transform: translate(-50%, -72px) scale(0.3); } }
+
+    #mensaje-estado { min-height: 26px; font-size: 0.75rem; font-weight: 600; color: #0f2964; margin-bottom: 6px; line-height: 1.25; }
+
+    /* Mochila e inventario */
+    .mochila-box { background-color: #dbeafe; border: 2px dashed #3b82f6; border-radius: 14px; padding: 5px 8px; margin-bottom: 7px; }
+    .mochila-titulo { display: block; font-size: 0.68rem; font-weight: 800; color: #0f2964; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .mochila-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; min-height: 26px; align-items: center; }
+    .btn-mochila-item { background-color: #ffffff; color: #0f2964; border: 2px solid #1d4ed8; border-radius: 999px; padding: 2px 9px; font-size: 0.76rem; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(15,41,100,0.14); }
+    .btn-mochila-item.es-juguete { border-color: #dc2626; background-color: #fef2f2; }
+    .btn-mochila-item.es-descanso { border-color: #6366f1; background-color: #eef2ff; }
+    .btn-mochila-item:hover:not(:disabled) { background-color: #fde047; color: #0f2964; border-color: #dc2626; transform: translateY(-1px); }
+    .mochila-vacia { font-size: 0.71rem; font-weight: 600; color: #1e40af; }
+
+    .stats { display: flex; flex-direction: column; gap: 5px; margin-bottom: 9px; text-align: left; }
+    .stat-group label { display: block; font-size: 0.78rem; font-weight: 700; color: #0f2964; margin-bottom: 2px; }
+    .bar-background { position: relative; background-color: #dbeafe; background-image: linear-gradient(90deg, transparent 49%, #ffffff 49%, #ffffff 51%, transparent 51%); border: 2px solid #60a5fa; border-radius: 999px; height: 15px; width: 100%; overflow: hidden; box-shadow: inset 0 2px 4px rgba(30,58,138,0.12); }
+    .bar-fill { position: relative; height: 100%; width: 100%; border-radius: 999px; background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.24) 0px, rgba(255,255,255,0.24) 6px, transparent 6px, transparent 12px); transition: width 0.3s ease; }
+    .bar-fill::after { content: '⚽'; position: absolute; right: 3px; top: 50%; transform: translateY(-50%); font-size: 9px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.3)); }
+    #barra-comida { background-color: #38bdf8; } #barra-energia { background-color: #ef4444; } #barra-alegria { background-color: #eab308; }
+
+    /* Botones y Minijuegos grid */
+    .buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    button { background-color: #0f2964; color: #ffffff; border: 2px solid #dc2626; border-radius: 12px; padding: 7px 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: background-color 0.2s, transform 0.1s; }
+    button:hover:not(:disabled) { background-color: #dc2626; border-color: #0f2964; }
+    button:active:not(:disabled) { transform: scale(0.96); }
+    button:disabled { background-color: #93c5fd; border-color: #60a5fa; cursor: not-allowed; opacity: 0.75; }
+
+    #btn-tienda { background-color: #dc2626; border-color: #0f2964; color: #fde047; }
+    #btn-guardado { background-color: #10b981; border-color: #064e3b; color: #ffffff; }
+    #btn-guardado:hover:not(:disabled) { background-color: #059669; border-color: #fde047; }
+    #btn-reinicio-menu { background-color: #f59e0b; border-color: #78350f; color: #09193d; }
+    #btn-reinicio-menu:hover:not(:disabled) { background-color: #d97706; color: #ffffff; border-color: #fde047; }
+    #btn-futbol { background: linear-gradient(135deg, #0f2964 0%, #166534 100%); border-color: #facc15; }
+    #btn-poli-ladron { background: linear-gradient(135deg, #1e293b 0%, #dc2626 100%); border-color: #facc15; color: #fde047; }
+    #btn-autos { background: linear-gradient(135deg, #0f2964 0%, #b91c1c 100%); border-color: #facc15; }
+    #btn-circuito { background: linear-gradient(135deg, #b91c1c 0%, #09193d 55%, #15803d 100%); border-color: #fde047; color: #fde047; grid-column: span 2; }
+    #btn-escondidas { background: linear-gradient(135deg, #312e81 0%, #0f2964 100%); border-color: #facc15; color: #fde047; }
+
+    /* Modales y Tienda */
+    .tienda-overlay { position: absolute; inset: 0; background-color: rgba(239,246,255,0.98); padding: 12px 11px; display: none; flex-direction: column; justify-content: space-between; z-index: 10; overflow-y: auto; }
+    .tienda-overlay.abierta { display: flex; }
+    .tienda-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1d4ed8; padding-bottom: 5px; margin-bottom: 6px; gap: 6px; }
+    .tienda-header h2 { font-size: 0.92rem; color: #0f2964; }
+    .tienda-saldo { background-color: #0f2964; color: #fde047; border: 1.5px solid #facc15; border-radius: 999px; padding: 2px 9px; font-size: 0.76rem; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-cerrar-tienda { padding: 4px 8px; font-size: 0.74rem; background-color: #dc2626; border-color: #0f2964; }
+    
+    .tienda-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+    .btn-tab { background-color: #dbeafe; color: #0f2964; border: 2px solid #60a5fa; border-radius: 10px; padding: 6px 2px; font-size: 0.72rem; font-weight: 800; }
+    .btn-tab.activa { background-color: #0f2964; color: #fde047; border-color: #dc2626; }
+    .tienda-lista { display: none; flex-direction: column; gap: 7px; overflow-y: auto; margin-bottom: 8px; }
+    .tienda-lista.activa { display: flex; }
+    .tienda-item { background-color: #ffffff; border: 2px solid #60a5fa; border-radius: 14px; padding: 7px 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; text-align: left; }
+    .tienda-item-info strong { display: block; font-size: 0.8rem; color: #0f2964; }
+    .tienda-item-info span { display: block; font-size: 0.68rem; font-weight: 600; color: #1e40af; }
+    .tienda-item-info small { display: block; font-size: 0.68rem; font-weight: 700; color: #059669; }
+    .btn-comprar { padding: 7px 9px; font-size: 0.75rem; white-space: nowrap; background-color: #0f2964; color: #fde047; border-color: #dc2626; display: inline-flex; align-items: center; gap: 4px; }
+    .tienda-nota { background-color: #fef9c3; border: 1.5px solid #eab308; border-radius: 10px; padding: 5px 8px; font-size: 0.69rem; font-weight: 700; color: #854d0e; margin-top: 4px; }
+
+    /* Opciones del Sistema de Reinicio */
+    .opcion-reinicio-card { background-color: #ffffff; border: 2px solid #1d4ed8; border-radius: 14px; padding: 9px 10px; text-align: left; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 2px 6px rgba(15,41,100,0.1); }
+    .opcion-reinicio-card strong { font-size: 0.82rem; color: #0f2964; }
+    .opcion-reinicio-card p { font-size: 0.69rem; color: #334155; font-weight: 600; line-height: 1.25; }
+    .btn-accion-reset { width: 100%; padding: 7px; font-size: 0.78rem; }
+    .btn-reset-stats { background-color: #16a34a; border-color: #14532d; }
+    .btn-reset-jugador { background-color: #1d4ed8; border-color: #0f2964; }
+    .btn-reset-total { background-color: #dc2626; border-color: #7f1d1d; }
+    .btn-reset-total.confirmando { background-color: #facc15; color: #09193d; border-color: #dc2626; animation: pulso-tribuna 0.45s infinite alternate; }
+
+    /* ================= MINIJUEGOS ESTILOS ================= */
+    .cantico-hinchada { display: none; background: linear-gradient(90deg, #0f2964 0%, #dc2626 50%, #0f2964 100%); color: #fde047; border: 2px solid #facc15; border-radius: 12px; padding: 5px 8px; margin-bottom: 5px; font-size: 0.72rem; font-weight: 900; text-align: center; animation: pulso-tribuna 0.55s infinite alternate; }
+    .cantico-hinchada.activo { display: block; }
+    @keyframes pulso-tribuna { 0% { transform: scale(1); } 100% { transform: scale(1.025); } }
+    .futbol-vista { display: none; flex-direction: column; gap: 7px; flex: 1; justify-content: center; }
+    .futbol-vista.activa { display: flex; }
+    .btn-modo-futbol { background-color: #ffffff; color: #0f2964; border: 2.5px solid #1d4ed8; border-radius: 13px; padding: 8px 10px; text-align: left; display: flex; flex-direction: column; gap: 1px; }
+    .btn-modo-futbol:hover:not(:disabled) { background-color: #0f2964; color: #ffffff; border-color: #dc2626; }
+    .marcador-box { background: linear-gradient(90deg, #0f2964 0%, #1e3a8a 50%, #dc2626 100%); color: #ffffff; border: 2px solid #facc15; border-radius: 14px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.85rem; }
+    .marcador-goles { background-color: #09193d; color: #fde047; padding: 3px 10px; border-radius: 8px; font-size: 1rem; border: 1px solid #facc15; }
+    .cancha-relato { background-color: #dcfce7; border: 2px solid #16a34a; border-radius: 12px; padding: 5px 8px; font-size: 0.71rem; font-weight: 700; color: #14532d; min-height: 38px; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .btn-jugada { padding: 8px; font-size: 0.8rem; background-color: #0f2964; border-color: #16a34a; }
+    .arco-penales { position: relative; background: linear-gradient(180deg, #86efac 0%, #22c55e 100%); border: 3px solid #15803d; border-radius: 14px; height: 108px; overflow: hidden; padding: 7px 8px 18px; }
+    .arco-travesano { width: 88%; height: 68px; margin: 0 auto; border-top: 5px solid #ffffff; border-left: 5px solid #ffffff; border-right: 5px solid #ffffff; background-color: rgba(255, 255, 255, 0.24); position: relative; }
+    .arquero-sprite { position: absolute; top: 72%; left: 50%; transform: translate(-50%, -50%); font-size: 1.55rem; transition: left 0.32s ease, top 0.32s ease; z-index: 2; }
+    .pelota-penal { position: absolute; top: 118%; left: 50%; transform: translate(-50%, -50%); font-size: 1.2rem; transition: left 0.36s cubic-bezier(0.22, 1, 0.36, 1), top 0.36s cubic-bezier(0.22, 1, 0.36, 1); z-index: 3; }
+    .barrera-tl { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); font-size: 0.95rem; letter-spacing: -2px; z-index: 2; }
+    .barra-tl-contenedor { background-color: #ffffff; border: 2px solid #1d4ed8; border-radius: 12px; padding: 6px 8px; }
+    .barra-tl-pista { position: relative; width: 100%; height: 20px; border-radius: 999px; border: 2px solid #0f2964; overflow: hidden; background: linear-gradient(90deg, #ef4444 0%, #ef4444 17%, #22c55e 17%, #22c55e 27%, #f97316 27%, #f97316 37%, #facc15 37%, #facc15 63%, #f97316 63%, #f97316 73%, #22c55e 73%, #22c55e 83%, #ef4444 83%, #ef4444 100%); }
+    .cursor-tl { position: absolute; top: 0; bottom: 0; left: 50%; width: 6px; transform: translateX(-50%); background-color: #ffffff; border-left: 1.5px solid #09193d; border-right: 1.5px solid #09193d; }
+    
+    .canvas-juego-realista { display: block; width: 100%; max-width: 294px; height: auto; margin: 0 auto; border-radius: 14px; border: 3px solid #0f2964; background-color: #0f172a; box-shadow: 0 6px 14px rgba(15, 23, 42, 0.35); }
+    .poli-status-bar { display: flex; justify-content: space-between; align-items: center; gap: 5px; background-color: #0f172a; color: #fde047; border: 2px solid #dc2626; border-radius: 12px; padding: 4px 8px; font-size: 0.7rem; font-weight: 800; }
+    
+    /* ================= PANTALLA SELECCIÓN ================= */
+    #pantalla-seleccion { background: linear-gradient(135deg, #0f2964 0%, #09193d 50%, #dc2626 100%); position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; padding: 20px; overflow-y: auto; }
+    .seleccion-titulo { color: #fde047; text-align: center; font-size: 1.6rem; font-weight: 900; margin-bottom: 5px; text-shadow: 2px 2px 0 #0f2964; }
+    .seleccion-subtitulo { color: #ffffff; text-align: center; font-size: 0.9rem; font-weight: 600; margin-bottom: 15px; }
+    .grid-campeones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; max-width: 400px; margin-bottom: 15px; }
+    .btn-campeon { background: rgba(255,255,255,0.1); border: 3px solid #facc15; border-radius: 16px; padding: 12px; color: white; display: flex; flex-direction: column; align-items: center; gap: 5px; backdrop-filter: blur(5px); }
+    .btn-campeon:hover { background: rgba(255,255,255,0.25); transform: scale(1.02); border-color: #ffffff; }
+    .cara-btn { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #fde047; margin-bottom: 2px; box-shadow: 0 4px 6px rgba(0,0,0,0.5); }
+    .btn-campeon .pos { font-size: 0.75rem; background: #0f2964; padding: 2px 8px; border-radius: 10px; border: 1px solid #60a5fa; }
+    .btn-campeon .nom { font-size: 1.1rem; font-weight: 900; letter-spacing: 1px; }
+    .btn-campeon .dor { font-size: 1.4rem; color: #fde047; font-family: 'Impact', sans-serif; margin-top: -5px; }
+    
+    .caja-custom { background: rgba(255,255,255,0.1); border: 2px dashed #fde047; padding: 15px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; margin-bottom: 15px; }
+    .caja-custom h3 { color: #fde047; margin-bottom: 10px; font-size: 1.1rem; }
+    .input-custom { width: 100%; padding: 8px; margin-bottom: 8px; border-radius: 8px; border: 2px solid #1d4ed8; font-size: 0.85rem; }
+    .btn-custom { background: linear-gradient(90deg, #dc2626 0%, #991b1b 100%); width: 100%; border-color: #fde047; color: white; padding: 10px; font-size: 0.95rem; }
+
+    /* Estilos para códigos cortos */
+    .codigo-corto-input {
+      width: 100%; border-radius: 10px; border: 2px solid #1d4ed8; padding: 8px;
+      font-size: 0.9rem; font-weight: 900; letter-spacing: 0.8px; text-align: center;
+      color: #0f2964; background-color: #ffffff; text-transform: uppercase;
+    }
+    .chips-claves { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; justify-content: center; }
+    .chip-clave {
+      background-color: #0f2964; color: #fde047; border: 1.5px solid #dc2626;
+      border-radius: 999px; padding: 3px 8px; font-size: 0.68rem; font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA SELECCIÓN -->
+  <div id="pantalla-seleccion">
+    <h1 class="seleccion-titulo">🏆 EL CICLÓN 🏆</h1>
+    <p class="seleccion-subtitulo">Elegí quién arranca (¡El plantel rota cada 2 minutos!)</p>
+    
+    <div id="grid-campeones" class="grid-campeones"></div>
+
+    <div class="caja-custom">
+      <h3>👤 Crear Jugador Personalizado</h3>
+      <input type="text" id="custom-nombre" class="input-custom" placeholder="Nombre (Ej. MESSI, VOS, ETC)">
+      <input type="number" id="custom-dorsal" class="input-custom" placeholder="Número de camiseta (Ej. 10)">
+      <input type="text" id="custom-foto" class="input-custom" placeholder="Link de foto (opcional)...">
+      <select id="custom-pos" class="input-custom">
+        <option value="campo">Jugador de Campo (Azulgrana)</option>
+        <option value="arquero">Arquero (Verde)</option>
+      </select>
+      <button type="button" class="btn-custom" onclick="crearJugadorCustom()">¡Jugar con mi jugador!</button>
+    </div>
+    
+    <div style="width:100%; max-width:400px; background:rgba(255,255,255,0.95); padding:12px; border-radius:14px; border:2px solid #facc15;">
+      <label style="font-size:0.82rem; font-weight:800; color:#0f2964; display:block; text-align:center;">🔑 Abrir con código corto desde cualquier dispositivo:</label>
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <input type="text" id="input-cargar-inicio" placeholder="Ej: CICLON2014 o CASLA-10-..." style="flex:1; padding:7px; border-radius:9px; border:2px solid #1d4ed8; font-weight:800; text-transform:uppercase; font-size:0.8rem;">
+        <button type="button" onclick="cargarCodigoDesdeInicio()" style="padding:7px 12px; background:#1e3a8a; border-color:#0f2964;">Entrar</button>
+      </div>
+      <div class="chips-claves">
+        <button type="button" class="chip-clave" onclick="usarClaveRapida('CICLON2014')">CICLON2014</button>
+        <button type="button" class="chip-clave" onclick="usarClaveRapida('BOEDO10')">BOEDO10</button>
+        <button type="button" class="chip-clave" onclick="usarClaveRapida('SANLORENZO')">SANLORENZO</button>
+        <button type="button" class="chip-clave" onclick="usarClaveRapida('CUERVO')">CUERVO</button>
+      </div>
+      <p id="msg-inicio" style="font-size:0.75rem; font-weight:700; color:#dc2626; margin-top:5px; text-align:center;"></p>
+    </div>
+  </div>
+
+
+  <!-- HUEVO PRINCIPAL (TAMAGOTCHI) -->
+  <div id="huevo-principal" class="huevo-san-lorenzo">
+    <div class="emblema-casla">★ <span>CASLA</span> · EL CICLÓN ★</div>
+
+    <main class="tamagotchi-card">
+      <div class="header-card">
+        <h1 id="titulo-mascota">Turno de: San Lorenzo</h1>
+        <div class="monedas-badge"><span class="moneda-amarilla"></span><span id="valor-monedas">1500</span></div>
+      </div>
+
+      <div class="screen">
+        <div id="badge-estado-emoji" class="estado-emoji-badge" title="Estado general"><span id="emoji-estado-icono">🤩</span><span id="emoji-estado-texto">Feliz</span></div>
+        <div id="objeto-flotante" class="objeto-volando">🥐</div>
+        
+        <div id="jugador-visual" class="jugador-visual">
+          <img id="avatar-cabeza-img" class="avatar-cabeza-img" src="" alt="Cara del jugador">
+          <div id="avatar-camiseta" class="avatar-camiseta campo"><span id="avatar-numero">10</span></div>
+        </div>
+      </div>
+
+      <p id="mensaje-estado">¡Bienvenido! Cuidá al plantel campeón.</p>
+
+      <section class="mochila-box">
+        <span class="mochila-titulo">🎒 Tu mochila (apretá para usar)</span>
+        <div id="mochila-items" class="mochila-items"></div>
+      </section>
+
+      <section class="stats">
+        <div class="stat-group"><label>Comida del plantel: <span id="valor-comida">50%</span></label><div class="bar-background"><div id="barra-comida" class="bar-fill" style="width: 50%;"></div></div></div>
+        <div class="stat-group"><label>Energía: <span id="valor-energia">50%</span></label><div class="bar-background"><div id="barra-energia" class="bar-fill" style="width: 50%;"></div></div></div>
+        <div class="stat-group"><label>Alegría: <span id="valor-alegria">80%</span></label><div class="bar-background"><div id="barra-alegria" class="bar-fill" style="width: 80%;"></div></div></div>
+      </section>
+
+      <section class="buttons">
+        <button id="btn-alimentar" type="button">Alimentar</button>
+        <button id="btn-jugar" type="button">Jugar</button>
+        <button id="btn-dormir" type="button">Dormir</button>
+        <button id="btn-tienda" type="button">🛒 Tienda</button>
+        <button id="btn-futbol" type="button">⚽ Fútbol</button>
+        <button id="btn-poli-ladron" type="button">🚨 Poli Ladrón</button>
+        <button id="btn-autos" type="button">🏎️ Autos Ruta</button>
+        <button id="btn-escondidas" type="button">🙈 Escondidas</button>
+        <button id="btn-circuito" type="button">🏁 Circuito GT</button>
+        <button id="btn-guardado" type="button">🔑 Código Corto</button>
+        <button id="btn-reinicio-menu" type="button">🔄 Reiniciar</button>
+      </section>
+
+      <!-- SISTEMA DE REINICIO -->
+      <section id="panel-reinicio" class="tienda-overlay" aria-label="Sistema de Reinicio">
+        <div class="tienda-header">
+          <h2>🔄 Sistema de Reinicio</h2>
+          <button id="btn-cerrar-reinicio" class="btn-cerrar-tienda" type="button">Salir ✕</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="opcion-reinicio-card">
+            <strong>⚡ 1. Reiniciar Estadísticas (Revivir)</strong>
+            <p>Vuelve Comida (50%), Energía (50%) y Alegría (80%) a sus valores iniciales. Mantiene tus monedas y mochila.</p>
+            <button id="btn-reset-stats" class="btn-accion-reset btn-reset-stats" type="button">Restaurar Energía y Ánimo</button>
+          </div>
+
+          <div class="opcion-reinicio-card">
+            <strong>👕 2. Cambiar Jugador Inicial</strong>
+            <p>Volvé al vestuario para elegir otro campeón del 2014 o crear un jugador nuevo sin perder tus monedas.</p>
+            <button id="btn-reset-jugador" class="btn-accion-reset btn-reset-jugador" type="button">Volver a Elegir Jugador</button>
+          </div>
+
+          <div class="opcion-reinicio-card" style="border-color:#dc2626;">
+            <strong>🗑️ 3. Reinicio Total (De Fábrica)</strong>
+            <p>Borra toda la partida guardada, reinicia monedas a 1500, vacía la mochila y vuelve al inicio.</p>
+            <button id="btn-reset-total" class="btn-accion-reset btn-reset-total" type="button">Borrar Todo y Empezar de Cero</button>
+          </div>
+        </div>
+
+        <p id="msg-reinicio" class="tienda-nota">Elegí una opción de reinicio arriba.</p>
+      </section>
+
+      <!-- GUARDADO CON CÓDIGO CORTO -->
+      <section id="panel-guardado" class="tienda-overlay">
+        <div class="tienda-header"><h2>🔑 Código Multidispositivo</h2><button id="btn-cerrar-guardado" class="btn-cerrar-tienda" type="button">Salir ✕</button></div>
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <label style="font-size:0.78rem; font-weight:800; color:#0f2964;">Tu código corto de mascota (Copialo o anotalo):</label>
+          <input type="text" id="texto-exportar" class="codigo-corto-input" readonly>
+          <button id="btn-copiar-codigo" type="button" style="background:#1e3a8a;">📋 Copiar Código Corto</button>
+          <hr style="margin:3px 0;">
+          <label style="font-size:0.78rem; font-weight:800; color:#0f2964;">Ingresá un código corto (Ej. CICLON2014):</label>
+          <input type="text" id="texto-importar" class="codigo-corto-input" placeholder="CASLA-10-50-50-80-1500-100100">
+          <button id="btn-cargar-codigo" type="button" style="background:#dc2626;">🚀 Abrir Mascota</button>
+        </div>
+        <p id="msg-guardado" class="tienda-nota">Claves rápidas: CICLON2014, BOEDO10, SANLORENZO, CUERVO.</p>
+      </section>
+
+      <!-- TIENDA -->
+      <section id="panel-tienda" class="tienda-overlay">
+        <div class="tienda-header"><h2>🛒 Tienda</h2><span class="tienda-saldo"><span class="moneda-amarilla"></span><span id="tienda-monedas">1500</span></span><button id="btn-cerrar-tienda" class="btn-cerrar-tienda" type="button">Listo ✕</button></div>
+        <div class="tienda-tabs"><button id="tab-comida" class="btn-tab activa" type="button">🍽️ Comida</button><button id="tab-juguetes" class="btn-tab" type="button">⚽ Juguetes</button><button id="tab-camas" class="btn-tab" type="button">🛏️ Camas</button></div>
+        <div id="lista-comida" class="tienda-lista activa">
+          <div class="tienda-item"><div class="tienda-item-info"><strong>🥐 Facturas</strong><span>+12% Comida</span><small id="stock-mate">En mochila: 1</small></div><button class="btn-comprar" data-id="mate" data-costo="10">Pagar <span class="moneda-amarilla"></span>10</button></div>
+          <div class="tienda-item"><div class="tienda-item-info"><strong>🌭 Choripán</strong><span>+20% Comida</span><small id="stock-chori">En mochila: 0</small></div><button class="btn-comprar" data-id="chori" data-costo="15">Pagar <span class="moneda-amarilla"></span>15</button></div>
+          <div class="tienda-item"><div class="tienda-item-info"><strong>🥩 Asado</strong><span>+35% Comida</span><small id="stock-asado">En mochila: 0</small></div><button class="btn-comprar" data-id="asado" data-costo="30">Pagar <span class="moneda-amarilla"></span>30</button></div>
+        </div>
+        <div id="lista-juguetes" class="tienda-lista">
+          <div class="tienda-item"><div class="tienda-item-info"><strong>⚽ Pelota</strong><span>+18% Alegría</span><small id="stock-pelota">En mochila: 1</small></div><button class="btn-comprar" data-id="pelota" data-costo="15">Pagar <span class="moneda-amarilla"></span>15</button></div>
+          <div class="tienda-item"><div class="tienda-item-info"><strong>🏆 Copa 2014</strong><span>+45% Alegría</span><small id="stock-copa">En mochila: 0</small></div><button class="btn-comprar" data-id="copa" data-costo="40">Pagar <span class="moneda-amarilla"></span>40</button></div>
+        </div>
+        <div id="lista-camas" class="tienda-lista">
+          <div class="tienda-item"><div class="tienda-item-info"><strong>🛏️ Cama Ciclón</strong><span>+50% Energía</span><small id="stock-cama_ciclon">En mochila: 0</small></div><button class="btn-comprar" data-id="cama_ciclon" data-costo="45">Pagar <span class="moneda-amarilla"></span>45</button></div>
+        </div>
+        <p class="tienda-nota" id="tienda-nota">Apretá los objetos en tu mochila para usarlos.</p>
+      </section>
+
+      <!-- FÚTBOL -->
+      <section id="panel-futbol" class="tienda-overlay">
+        <div class="tienda-header"><h2>🏟️ Cancha</h2><span class="tienda-saldo"><span class="moneda-amarilla"></span><span id="futbol-monedas">1500</span></span><button id="btn-cerrar-futbol" class="btn-cerrar-tienda" type="button">Salir ✕</button></div>
+        <div id="cantico-hinchada" class="cantico-hinchada">🗣️ ¡¡¡GOOOOOOL!!! 🔵🔴</div>
+        
+        <div id="vista-futbol-menu" class="futbol-vista activa">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button id="btn-elegir-partido" class="btn-modo-futbol" type="button"><strong>⚽ Jugar Partido</strong><small>Gol: +10 monedas</small></button>
+            <button id="btn-elegir-penales" class="btn-modo-futbol" type="button"><strong>🥅 Patear Penales</strong><small>Gol: +10 · Errás: -100</small></button>
+            <button id="btn-elegir-atajar-penal" class="btn-modo-futbol" type="button"><strong>🧤 Atajar Penal</strong><small>Atajás: +2 · Gol: -100</small></button>
+            <button id="btn-elegir-tiro-libre" class="btn-modo-futbol" type="button"><strong>🎯 Tiro Libre</strong><small>Gol: +10</small></button>
+          </div>
+        </div>
+        <div id="vista-partido" class="futbol-vista">
+          <div class="marcador-box"><span>CASLA</span><span id="partido-marcador" class="marcador-goles">0 - 0</span><span>RIVAL</span><span id="partido-minuto">15'</span></div>
+          <div id="partido-relato" class="cancha-relato">¡Partido bravísimo! Elegí bien.</div>
+          <div id="partido-acciones" style="display:flex;flex-direction:column;gap:6px;">
+            <button class="btn-jugada" data-jugada="gambeta">⚡ Gambeta</button>
+            <button class="btn-jugada" data-jugada="pase">🎯 Pase filtrado</button>
+            <button class="btn-jugada" data-jugada="remate">🚀 Bombazo</button>
+          </div>
+          <button id="btn-volver-menu-partido" style="display:none;">Volver</button>
+        </div>
+        <div id="vista-penales" class="futbol-vista">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span id="penales-rol-badge" style="background:#0f2964;color:#fde047;padding:3px 9px;border-radius:9px;font-size:0.7rem;font-weight:800;">PATEANDO</span><div id="tanda-bolitas">⚪ ⚪ ⚪ ⚪ ⚪</div></div>
+          <div class="arco-penales"><div class="arco-travesano"><div id="arquero-sprite" class="arquero-sprite">🧤</div><div id="pelota-penal" class="pelota-penal">⚽</div></div></div>
+          <div id="penales-relato" class="cancha-relato">¡Penal 1 de 5!</div>
+          <div id="penales-acciones" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+            <button class="btn-penal-dir" data-dir="izq-arriba">↖️</button><button class="btn-penal-dir" data-dir="der-arriba">↗️</button>
+            <button class="btn-penal-dir" data-dir="centro" style="grid-column:span 2;background:#1e40af;">⏺️ Medio</button>
+            <button class="btn-penal-dir" data-dir="izq-abajo">↙️</button><button class="btn-penal-dir" data-dir="der-abajo">↘️</button>
+          </div>
+          <button id="btn-volver-menu-penales" style="display:none;">Volver</button>
+        </div>
+        <div id="vista-tiro-libre" class="futbol-vista">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="background:#0f2964;color:#fde047;padding:3px 9px;border-radius:9px;font-size:0.7rem;font-weight:800;">TIRO LIBRE</span><div id="tl-bolitas">⚪ ⚪ ⚪</div></div>
+          <div class="arco-penales"><div class="arco-travesano"><div id="arquero-tl" class="arquero-sprite">🧤</div><div class="barrera-tl">🧍‍♂️🧍‍♂️</div><div id="pelota-tl" class="pelota-penal">⚽</div></div></div>
+          <div class="barra-tl-contenedor"><div class="barra-tl-pista" id="barra-tl-pista"><div id="cursor-tl" class="cursor-tl"></div></div></div>
+          <div id="tl-relato" class="cancha-relato">¡Frená en lo verde!</div>
+          <button id="btn-patear-tl" style="background:#dc2626;">⚽ ¡PATEAR!</button>
+          <button id="btn-volver-menu-tl" style="display:none;">Volver</button>
+        </div>
+      </section>
+
+      <!-- POLI LADRÓN -->
+      <section id="panel-poli" class="tienda-overlay">
+        <div class="tienda-header"><h2>🚨 Operativo</h2><span class="tienda-saldo"><span class="moneda-amarilla"></span><span id="poli-monedas">1500</span></span><button id="btn-cerrar-poli" class="btn-cerrar-tienda" type="button">Salir ✕</button></div>
+        <div class="poli-status-bar"><span>🥷 Ladrón</span><span id="poli-llaves">🔑 0/3</span></div>
+        <canvas id="canvas-poli" class="canvas-juego-realista" width="294" height="196"></canvas>
+        <div id="poli-relato" class="cancha-relato">¡Juntá las 3 llaves y escapá sin que te vean!</div>
+        <div id="poli-controles" style="display:grid;grid-template-columns:repeat(3, 52px);justify-content:center;gap:4px;">
+          <div style="visibility:hidden;"></div><button data-mov="arriba" style="padding:5px 0;">⬆️</button><div style="visibility:hidden;"></div>
+          <button data-mov="izq" style="padding:5px 0;">⬅️</button><button data-mov="abajo" style="padding:5px 0;">⬇️</button><button data-mov="der" style="padding:5px 0;">➡️</button>
+        </div>
+        <button id="btn-reintentar-poli" style="display:none;">🔄 Reintentar</button>
+      </section>
+
+      <!-- AUTOS RUTA -->
+      <section id="panel-autos" class="tienda-overlay">
+        <div class="tienda-header"><h2>🏎️ Autopista</h2><span class="tienda-saldo"><span class="moneda-amarilla"></span><span id="autos-monedas">1500</span></span><button id="btn-cerrar-autos" class="btn-cerrar-tienda" type="button">Salir ✕</button></div>
+        <div class="poli-status-bar"><span id="autos-distancia">🏁 0m</span></div>
+        <canvas id="canvas-autos" class="canvas-juego-realista" width="294" height="205"></canvas>
+        <div id="autos-relato" class="cancha-relato">¡Esquivá el tráfico hasta los 500m!</div>
+        <div id="autos-controles" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:260px;margin:0 auto;">
+          <button id="btn-auto-izq" style="padding:10px;">⬅️ Izq</button><button id="btn-auto-der" style="padding:10px;">Der ➡️</button>
+        </div>
+        <button id="btn-reintentar-autos" style="display:none;">🔄 Reintentar</button>
+      </section>
+
+      <!-- CIRCUITO GT -->
+      <section id="panel-circuito" class="tienda-overlay">
+        <div class="tienda-header"><h2>🏁 Circuito GT</h2><span class="tienda-saldo"><span class="moneda-amarilla"></span><span id="circuito-monedas">1500</span></span><button id="btn-cerrar-circuito" class="btn-cerrar-tienda" type="button">Salir ✕</button></div>
+        <div class="poli-status-bar"><span id="circuito-vueltas">Vuelta 1/3</span><span id="circuito-tiempo">⏱️ 34.0s</span></div>
+        <canvas id="canvas-circuito" class="canvas-juego-realista" width="294" height="205"></canvas>
+        <div id="circuito-relato" class="cancha-relato">¡Doblá manteniendo apretado!</div>
+        <div id="circuito-controles" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:260px;margin:0 auto;">
+          <button id="btn-circuito-izq" style="padding:10px;">↩️ Girar Izq</button><button id="btn-circuito-der" style="padding:10px;">Girar Der ↪️</button>
+        </div>
+        <button id="btn-reintentar-circuito" style="display:none;">🔄 Reintentar</button>
+      </section>
+
+      <!-- ESCONDIDAS -->
+      <section id="panel-escondidas" class="tienda-overlay">
+        <div class="tienda-header"><h2>🙈 Escondidas</h2><span class="tienda-saldo"><span class="moneda-amarilla"></span><span id="escondidas-monedas">1500</span></span><button id="btn-cerrar-escondidas" class="btn-cerrar-tienda" type="button">Salir ✕</button></div>
+        <div class="poli-status-bar"><span id="escondidas-ronda">🎯 Ronda 1/3</span><span id="escondidas-tiempo">⏱️ 5s</span></div>
+        <div id="escondidas-relato" class="cancha-relato">¡Elegí dónde esconderte!</div>
+        <div id="escondidas-grid" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin:10px 0;">
+          <button class="btn-escondite" style="background:#fff;color:#0f2964;padding:12px 4px;" data-spot="0">🌳 Árbol</button>
+          <button class="btn-escondite" style="background:#fff;color:#0f2964;padding:12px 4px;" data-spot="1">🌿 Arbusto</button>
+          <button class="btn-escondite" style="background:#fff;color:#0f2964;padding:12px 4px;" data-spot="2">📦 Caja</button>
+          <button class="btn-escondite" style="background:#fff;color:#0f2964;padding:12px 4px;" data-spot="3">🛢️ Barril</button>
+          <button class="btn-escondite" style="background:#fff;color:#0f2964;padding:12px 4px;" data-spot="4">🏟️ Tribuna</button>
+          <button class="btn-escondite" style="background:#fff;color:#0f2964;padding:12px 4px;" data-spot="5">🥅 Arco</button>
+        </div>
+        <button id="btn-reintentar-escondidas" style="display:none;">🔄 Jugar de nuevo</button>
+      </section>
+
+    </main>
+
+    <div id="nombre-jugador" class="dorsal-jugador">JUGADOR <span>00</span></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'casla_mega_corto';
+    const urlFoto = (n) => `https://tse1.mm.bing.net/th?q=cara+de+${n}+san+lorenzo+2014&w=150&h=150&c=7&rs=1&p=0`;
+    
+    const JUGADORES_BASE = {
+      torrico: { id: 'torrico', nombre: 'TORRICO', dorsal: '12', pos: 'Arquero 🧤', img: urlFoto('sebastian+torrico') },
+      kannemann: { id: 'kannemann', nombre: 'KANNEMANN', dorsal: '14', pos: 'Defensor 🛡️', img: urlFoto('walter+kannemann') },
+      mercier: { id: 'mercier', nombre: 'MERCIER', dorsal: '5', pos: 'Volante 🛑', img: urlFoto('juan+ignacio+mercier') },
+      ortigoza: { id: 'ortigoza', nombre: 'ORTIGOZA', dorsal: '20', pos: 'Mediocentro 🎯', img: urlFoto('nestor+ortigoza') },
+      romagnoli: { id: 'romagnoli', nombre: 'ROMAGNOLI', dorsal: '10', pos: 'Enganche 🪄', img: urlFoto('pipi+romagnoli') },
+      piatti: { id: 'piatti', nombre: 'PIATTI', dorsal: '28', pos: 'Volante Of. ⚡', img: urlFoto('ignacio+piatti') },
+      matos: { id: 'matos', nombre: 'MATOS', dorsal: '26', pos: 'Delantero ⚽', img: urlFoto('mauro+matos') }
+    };
+
+    const DORSAL_A_ID = { '12': 'torrico', '14': 'kannemann', '5': 'mercier', '20': 'ortigoza', '10': 'romagnoli', '28': 'piatti', '26': 'matos' };
+
+    const CLAVES_RAPIDAS = {
+      'CICLON2014': { p: 'romagnoli', c: 100, e: 100, a: 100, m: 2014, inv: '211211' },
+      'BOEDO10':    { p: 'romagnoli', c: 80,  e: 80,  a: 90,  m: 1500, inv: '100100' },
+      'SANLORENZO': { p: 'torrico',   c: 100, e: 100, a: 100, m: 1500, inv: '110101' },
+      'CUERVO':     { p: 'ortigoza',  c: 100, e: 100, a: 100, m: 1500, inv: '101100' }
+    };
+
+    let JUGADORES = { ...JUGADORES_BASE };
+    let listaIdsJugadores = Object.keys(JUGADORES);
+    let indiceJugadorActual = 0; let mascotaActiva = null; let timerRotacion = null;
+    let comida = 50; let energia = 50; let alegria = 80; let monedas = 1500;
+    
+    const ORDEN_INV = ['mate', 'chori', 'asado', 'pelota', 'copa', 'cama_ciclon'];
+    const inventario = {
+      mate: { tipo: 'comida', nombre: 'Facturas', emoji: '🥐', cantidad: 1, comida: 12, energia: 8, alegria: 5, monedas: 0 },
+      chori: { tipo: 'comida', nombre: 'Choripán', emoji: '🌭', cantidad: 0, comida: 20, energia: 5, alegria: 10, monedas: 0 },
+      asado: { tipo: 'comida', nombre: 'Asado', emoji: '🥩', cantidad: 0, comida: 35, energia: 15, alegria: 15, monedas: 0 },
+      pelota: { tipo: 'juguete', nombre: 'Pelota', emoji: '⚽', cantidad: 1, comida: 0, energia: -8, alegria: 18, monedas: 15 },
+      copa: { tipo: 'juguete', nombre: 'Copa Libertadores', emoji: '🏆', cantidad: 0, comida: 0, energia: -10, alegria: 45, monedas: 45 },
+      cama_ciclon: { tipo: 'descanso', nombre: 'Cama Ciclón', emoji: '🛏️', cantidad: 0, comida: 0, energia: 50, alegria: 0, monedas: 0 }
+    };
+
+    const DOM = {
+      pantallaSeleccion: document.getElementById('pantalla-seleccion'), gridCampeones: document.getElementById('grid-campeones'),
+      huevoPrincipal: document.getElementById('huevo-principal'), titulo: document.getElementById('titulo-mascota'),
+      nombre: document.getElementById('nombre-jugador'), visual: document.getElementById('jugador-visual'),
+      imgCabeza: document.getElementById('avatar-cabeza-img'), camiseta: document.getElementById('avatar-camiseta'),
+      numCamiseta: document.getElementById('avatar-numero'), msj: document.getElementById('mensaje-estado'),
+      objFlotante: document.getElementById('objeto-flotante')
+    };
+
+    // =========================================================================
+    // MOTOR DE AUDIO DE ESTADIO (¡GOOOOOOOOL! EN LA CANCHA)
+    // =========================================================================
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let masterBus = null;
+    let stadiumReverb = null;
+    let stereoCrowdBuffer = null;
+    let busGolActivo = null;
+    let ultimoGolTimestamp = 0;
+
+    function initAudioEstadio() {
+      if (!audioCtx && AudioContextClass) {
+        audioCtx = new AudioContextClass();
+
+        const compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-16, audioCtx.currentTime);
+        compressor.knee.setValueAtTime(18, audioCtx.currentTime);
+        compressor.ratio.setValueAtTime(5, audioCtx.currentTime);
+        compressor.attack.setValueAtTime(0.005, audioCtx.currentTime);
+        compressor.release.setValueAtTime(0.22, audioCtx.currentTime);
+        compressor.connect(audioCtx.destination);
+        masterBus = compressor;
+
+        stadiumReverb = audioCtx.createConvolver();
+        stadiumReverb.buffer = crearImpulseEstadio(audioCtx, 2.1, 2.8);
+        const wetGain = audioCtx.createGain();
+        wetGain.gain.setValueAtTime(0.46, audioCtx.currentTime);
+        stadiumReverb.connect(wetGain);
+        wetGain.connect(masterBus);
+
+        stereoCrowdBuffer = crearBufferHinchadaEstereo(audioCtx, 2.6);
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function crearImpulseEstadio(ctx, duracion, decay) {
+      const rate = ctx.sampleRate;
+      const length = Math.floor(rate * duracion);
+      const impulse = ctx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, decay);
+          const reflexion = (i % Math.floor(rate * (0.045 + ch * 0.013)) === 0) ? 1.4 : 1.0;
+          data[i] = (Math.random() * 2 - 1) * env * reflexion * 0.65;
+        }
+      }
+      return impulse;
+    }
+
+    function crearBufferHinchadaEstereo(ctx, duracion) {
+      const rate = ctx.sampleRate;
+      const length = Math.floor(rate * duracion);
+      const buffer = ctx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = buffer.getChannelData(ch);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0;
+        for (let i = 0; i < length; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          const oleada = 0.85 + 0.15 * Math.sin((i / rate) * (11 + ch * 2.5));
+          data[i] = (b0 + b1 + b2 + b3 + w * 0.18) * 0.19 * oleada;
+        }
+      }
+      return buffer;
+    }
+
+    function sndGolCancha() {
+      const ahora = Date.now();
+      if (ahora - ultimoGolTimestamp < 120) return;
+      ultimoGolTimestamp = ahora;
+
+      const ctx = initAudioEstadio();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const duracion = 2.25;
+
+      if (busGolActivo) {
+        try {
+          busGolActivo.gain.cancelScheduledValues(t0);
+          busGolActivo.gain.setValueAtTime(busGolActivo.gain.value, t0);
+          busGolActivo.gain.linearRampToValueAtTime(0.0001, t0 + 0.08);
+        } catch (e) {}
+      }
+
+      const golBus = ctx.createGain();
+      golBus.gain.setValueAtTime(1.0, t0);
+      golBus.connect(masterBus);
+      golBus.connect(stadiumReverb);
+      busGolActivo = golBus;
+
+      const crowdSrc = ctx.createBufferSource();
+      crowdSrc.buffer = stereoCrowdBuffer;
+
+      const crowdBand = ctx.createBiquadFilter();
+      crowdBand.type = 'bandpass';
+      crowdBand.Q.setValueAtTime(0.85, t0);
+      crowdBand.frequency.setValueAtTime(420, t0);
+      crowdBand.frequency.exponentialRampToValueAtTime(1350, t0 + 0.28);
+      crowdBand.frequency.exponentialRampToValueAtTime(820, t0 + duracion);
+
+      const crowdSub = ctx.createBiquadFilter();
+      crowdSub.type = 'lowpass';
+      crowdSub.frequency.setValueAtTime(240, t0);
+
+      const crowdGain = ctx.createGain();
+      crowdGain.gain.setValueAtTime(0.01, t0);
+      crowdGain.gain.linearRampToValueAtTime(0.62, t0 + 0.12);
+      crowdGain.gain.setValueAtTime(0.56, t0 + 1.35);
+      crowdGain.gain.exponentialRampToValueAtTime(0.002, t0 + duracion);
+
+      const subGain = ctx.createGain();
+      subGain.gain.setValueAtTime(0.01, t0);
+      subGain.gain.linearRampToValueAtTime(0.45, t0 + 0.10);
+      subGain.gain.exponentialRampToValueAtTime(0.002, t0 + 1.6);
+
+      crowdSrc.connect(crowdBand);
+      crowdBand.connect(crowdGain);
+      crowdGain.connect(golBus);
+
+      crowdSrc.connect(crowdSub);
+      crowdSub.connect(subGain);
+      subGain.connect(golBus);
+
+      crowdSrc.start(t0);
+      crowdSrc.stop(t0 + duracion);
+
+      const formant1 = ctx.createBiquadFilter();
+      formant1.type = 'bandpass';
+      formant1.frequency.setValueAtTime(470, t0);
+      formant1.Q.setValueAtTime(3.2, t0);
+
+      const formant2 = ctx.createBiquadFilter();
+      formant2.type = 'bandpass';
+      formant2.frequency.setValueAtTime(880, t0);
+      formant2.Q.setValueAtTime(3.5, t0);
+
+      const brilloEstadio = ctx.createBiquadFilter();
+      brilloEstadio.type = 'highshelf';
+      brilloEstadio.frequency.setValueAtTime(2200, t0);
+      brilloEstadio.gain.setValueAtTime(4, t0);
+
+      const choirMix = ctx.createGain();
+      choirMix.gain.setValueAtTime(0.005, t0);
+      choirMix.gain.linearRampToValueAtTime(0.42, t0 + 0.14);
+      choirMix.gain.setValueAtTime(0.38, t0 + 1.25);
+      choirMix.gain.exponentialRampToValueAtTime(0.001, t0 + duracion);
+
+      formant1.connect(choirMix);
+      formant2.connect(choirMix);
+      choirMix.connect(brilloEstadio);
+      brilloEstadio.connect(golBus);
+
+      const voces = [
+        { f: 130.81, det: -14, pan: -0.75, tipo: 'sawtooth' },
+        { f: 130.81, det: +16, pan:  0.75, tipo: 'sawtooth' },
+        { f: 196.00, det: -11, pan: -0.50, tipo: 'sawtooth' },
+        { f: 261.63, det: -18, pan: -0.60, tipo: 'sawtooth' },
+        { f: 261.63, det:  +4, pan:  0.00, tipo: 'sawtooth' },
+        { f: 261.63, det: +19, pan:  0.60, tipo: 'sawtooth' },
+        { f: 329.63, det: -12, pan: -0.35, tipo: 'triangle' },
+        { f: 329.63, det: +14, pan:  0.35, tipo: 'sawtooth' },
+        { f: 392.00, det:  -9, pan: -0.80, tipo: 'triangle' },
+        { f: 523.25, det: +11, pan:  0.80, tipo: 'triangle' }
+      ];
+
+      voces.forEach((v) => {
+        const osc = ctx.createOscillator();
+        const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        osc.type = v.tipo;
+        osc.detune.setValueAtTime(v.det, t0);
+
+        osc.frequency.setValueAtTime(v.f * 0.87, t0);
+        osc.frequency.exponentialRampToValueAtTime(v.f, t0 + 0.16);
+        osc.frequency.setValueAtTime(v.f, t0 + 1.25);
+        osc.frequency.exponentialRampToValueAtTime(v.f * 0.94, t0 + duracion);
+
+        if (panner) {
+          panner.pan.setValueAtTime(v.pan, t0);
+          osc.connect(panner);
+          panner.connect(formant1);
+          panner.connect(formant2);
+        } else {
+          osc.connect(formant1);
+          osc.connect(formant2);
+        }
+
+        osc.start(t0);
+        osc.stop(t0 + duracion);
+      });
+
+      [392.00, 523.25].forEach((freq, i) => {
+        const horn = ctx.createOscillator();
+        const hornFilter = ctx.createBiquadFilter();
+        const hornGain = ctx.createGain();
+
+        horn.type = 'sawtooth';
+        horn.detune.setValueAtTime(i === 0 ? -7 : 8, t0);
+        horn.frequency.setValueAtTime(freq * 0.96, t0 + 0.06);
+        horn.frequency.exponentialRampToValueAtTime(freq, t0 + 0.16);
+        horn.frequency.setValueAtTime(freq, t0 + 1.15);
+        horn.frequency.exponentialRampToValueAtTime(freq * 0.97, t0 + 1.85);
+
+        hornFilter.type = 'lowpass';
+        hornFilter.frequency.setValueAtTime(1600, t0);
+
+        hornGain.gain.setValueAtTime(0.001, t0);
+        hornGain.gain.linearRampToValueAtTime(0.055, t0 + 0.14);
+        hornGain.gain.setValueAtTime(0.048, t0 + 1.1);
+        hornGain.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.9);
+
+        horn.connect(hornFilter);
+        hornFilter.connect(hornGain);
+        hornGain.connect(golBus);
+
+        horn.start(t0 + 0.04);
+        horn.stop(t0 + 1.92);
+      });
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, select')) {
+        sndGolCancha();
+      }
+    }, true);
+
+    // Botones de Selección
+    function renderizarBotonesSeleccion() {
+      DOM.gridCampeones.innerHTML = '';
+      Object.values(JUGADORES).forEach(j => {
+        if (j.id === 'custom') return;
+        DOM.gridCampeones.innerHTML += `<button class="btn-campeon" type="button" onclick="seleccionarMascota('${j.id}', ${mascotaActiva !== null})"><img src="${j.img}" class="cara-btn"><span class="pos">${j.pos}</span><span class="nom">${j.nombre}</span><span class="dor">${j.dorsal}</span></button>`;
+      });
+    }
+    renderizarBotonesSeleccion();
+
+    function crearJugadorCustom() {
+      const nom = document.getElementById('custom-nombre').value.toUpperCase().trim() || 'JUGADOR';
+      const dor = document.getElementById('custom-dorsal').value || '10';
+      const fot = document.getElementById('custom-foto').value.trim() || `https://ui-avatars.com/api/?name=${encodeURIComponent(nom)}&background=0f2964&color=fde047&size=150`;
+      const pos = document.getElementById('custom-pos').value;
+      JUGADORES['custom'] = { id: 'custom', nombre: nom, dorsal: dor, pos: pos==='arquero'?'Arquero 🧤':'Jugador ⚽', img: fot };
+      if (!listaIdsJugadores.includes('custom')) listaIdsJugadores.push('custom');
+      seleccionarMascota('custom', mascotaActiva !== null);
+    }
+
+    function seleccionarMascota(id, mantenerProgreso=false, esRotacion=false) {
+      const j = JUGADORES[id]; if(!j) return;
+      mascotaActiva = id; indiceJugadorActual = listaIdsJugadores.indexOf(id);
+      
+      DOM.titulo.textContent = `Turno de: ${j.nombre}`;
+      DOM.nombre.innerHTML = `${j.nombre} <span>${j.dorsal}</span>`;
+      DOM.imgCabeza.src = j.img; DOM.numCamiseta.textContent = j.dorsal;
+      DOM.camiseta.className = (id==='torrico' || j.pos.includes('Arquero')) ? 'avatar-camiseta arquero' : 'avatar-camiseta campo';
+
+      DOM.pantallaSeleccion.style.display = 'none'; DOM.huevoPrincipal.style.display = 'flex';
+
+      if(!mantenerProgreso && !esRotacion) {
+        comida=50; energia=50; alegria=80; monedas=1500;
+        Object.keys(inventario).forEach(k => inventario[k].cantidad = (k==='mate'||k==='pelota')?1:0);
+      }
+      if(esRotacion) { DOM.msj.textContent = `🔄 ¡Pasaron 2 min! Turno de ${j.nombre}.`; animarSalto(); }
+      
+      actualizarUI(); clearInterval(timerRotacion); timerRotacion = setInterval(rotarSiguienteJugador, 120000); 
+    }
+    function rotarSiguienteJugador() { indiceJugadorActual = (indiceJugadorActual+1)%listaIdsJugadores.length; seleccionarMascota(listaIdsJugadores[indiceJugadorActual], true, true); }
+
+    function animarSalto() { DOM.visual.classList.remove('saltando'); void DOM.visual.offsetWidth; DOM.visual.classList.add('saltando'); }
+    function animarObj(e) { DOM.objFlotante.textContent=e; DOM.objFlotante.classList.remove('animar-objeto'); void DOM.objFlotante.offsetWidth; DOM.objFlotante.classList.add('animar-objeto'); }
+
+    function actualizarUI() {
+      document.getElementById('barra-comida').style.width = comida+'%'; document.getElementById('valor-comida').textContent = comida+'%';
+      document.getElementById('barra-energia').style.width = energia+'%'; document.getElementById('valor-energia').textContent = energia+'%';
+      document.getElementById('barra-alegria').style.width = alegria+'%'; document.getElementById('valor-alegria').textContent = alegria+'%';
+      document.getElementById('valor-monedas').textContent = monedas; document.getElementById('tienda-monedas').textContent = monedas;
+      document.querySelectorAll('[id$="-monedas"]').forEach(el=>el.textContent=monedas);
+      
+      const todoBloqueado = alegria <= 30;
+      const juegosBloqueados = energia < 20 || todoBloqueado;
+      document.getElementById('btn-alimentar').disabled = todoBloqueado;
+      document.getElementById('btn-jugar').disabled = juegosBloqueados;
+      document.getElementById('btn-futbol').disabled = juegosBloqueados;
+      document.getElementById('btn-poli-ladron').disabled = juegosBloqueados;
+      document.getElementById('btn-autos').disabled = juegosBloqueados;
+      document.getElementById('btn-escondidas').disabled = juegosBloqueados;
+      document.getElementById('btn-circuito').disabled = juegosBloqueados;
+
+      const emo = document.getElementById('emoji-estado-icono'), txt = document.getElementById('emoji-estado-texto'), bg = document.getElementById('badge-estado-emoji');
+      if(alegria<=30){emo.textContent='😴';txt.textContent='Triste';bg.style.borderColor='#6366f1';}
+      else if(energia<20){emo.textContent='😫';txt.textContent='Cansado';bg.style.borderColor='#ef4444';}
+      else if(comida<30){emo.textContent='🥺';txt.textContent='Hambre';bg.style.borderColor='#f97316';}
+      else if(alegria>=80){emo.textContent='🤩';txt.textContent='Feliz';bg.style.borderColor='#16a34a';}
+      else {emo.textContent='😊';txt.textContent='Bien';bg.style.borderColor='#1d4ed8';}
+
+      const m = document.getElementById('mochila-items'); m.innerHTML = '';
+      Object.keys(inventario).forEach(id => {
+        const item = inventario[id]; const st = document.getElementById('stock-'+id); if(st) st.textContent = 'En mochila: '+item.cantidad;
+        if(item.cantidad>0) {
+          const btn = document.createElement('button'); btn.className = 'btn-mochila-item' + (item.tipo==='juguete'?' es-juguete':(item.tipo==='descanso'?' es-descanso':''));
+          btn.textContent = item.emoji+' x'+item.cantidad; btn.onclick = () => usarItem(id); m.appendChild(btn);
+        }
+      });
+      if(m.innerHTML==='') m.innerHTML = '<span class="mochila-vacia">Mochila vacía.</span>';
+      document.querySelectorAll('.btn-comprar').forEach(b => b.disabled = monedas < Number(b.dataset.costo));
+      
+      document.getElementById('texto-exportar').value = guardarPartida();
+    }
+
+    function usarItem(id) {
+      const it = inventario[id]; if(it.cantidad<=0) return;
+      if(it.tipo==='comida' && alegria<=30) return;
+      if(it.tipo==='juguete' && (energia<20 || alegria<=30)) return;
+      it.cantidad--;
+      comida = Math.max(0, Math.min(100, comida+it.comida)); energia = Math.max(0, Math.min(100, energia+it.energia));
+      if(it.tipo!=='descanso') alegria = Math.max(0, Math.min(100, alegria+it.alegria));
+      monedas += it.monedas; DOM.msj.textContent = `¡Usó ${it.nombre}!`; 
+      sndGolCancha();
+      animarObj(it.emoji); animarSalto(); actualizarUI();
+    }
+
+    // Drenaje pasivo cada 10 min
+    setInterval(()=>{ if(mascotaActiva){ comida=Math.max(0,comida-5); alegria=Math.max(0,alegria-5); actualizarUI(); } }, 600000);
+
+    // Botones principales
+    document.getElementById('btn-alimentar').onclick = () => { const i = Object.keys(inventario).find(k=>inventario[k].tipo==='comida'&&inventario[k].cantidad>0); if(i) usarItem(i); else { document.getElementById('tienda-nota').textContent='¡No tenés comida! Comprá acá.'; document.getElementById('panel-tienda').classList.add('abierta'); } };
+    document.getElementById('btn-jugar').onclick = () => { const i = Object.keys(inventario).find(k=>inventario[k].tipo==='juguete'&&inventario[k].cantidad>0); if(i) usarItem(i); else { energia=Math.max(0,energia-10); alegria=Math.min(100,alegria+10); monedas+=10; sndGolCancha(); animarSalto(); DOM.msj.textContent='¡Jugando! +10% Alegría y +10 monedas.'; actualizarUI(); } };
+    document.getElementById('btn-dormir').onclick = () => { const i = Object.keys(inventario).find(k=>inventario[k].tipo==='descanso'&&inventario[k].cantidad>0); if(i) usarItem(i); else { energia=Math.min(100,energia+15); sndGolCancha(); DOM.msj.textContent='Zzz... Durmiendo (+15% Energía).'; actualizarUI(); } };
+
+    // =========================================================================
+    // SISTEMA DE REINICIO
+    // =========================================================================
+    const panelReinicio = document.getElementById('panel-reinicio');
+    const msgReinicio = document.getElementById('msg-reinicio');
+    const btnResetTotal = document.getElementById('btn-reset-total');
+    let confirmacionTotalPendiente = false;
+
+    function abrirPanelReinicio() {
+      confirmacionTotalPendiente = false;
+      btnResetTotal.classList.remove('confirmando');
+      btnResetTotal.textContent = 'Borrar Todo y Empezar de Cero';
+      msgReinicio.textContent = 'Elegí una opción de reinicio arriba.';
+      panelReinicio.classList.add('abierta');
+    }
+
+    document.getElementById('btn-reinicio-menu').onclick = abrirPanelReinicio;
+    document.getElementById('btn-cerrar-reinicio').onclick = () => panelReinicio.classList.remove('abierta');
+
+    document.getElementById('btn-reset-stats').onclick = () => {
+      comida = 50; energia = 50; alegria = 80;
+      sndGolCancha(); animarSalto();
+      DOM.msj.textContent = '⚡ ¡Estadísticas restauradas! El plantel está listo.';
+      actualizarUI();
+      panelReinicio.classList.remove('abierta');
+    };
+
+    document.getElementById('btn-reset-jugador').onclick = () => {
+      clearInterval(timerRotacion);
+      panelReinicio.classList.remove('abierta');
+      DOM.huevoPrincipal.style.display = 'none';
+      renderizarBotonesSeleccion();
+      DOM.pantallaSeleccion.style.display = 'flex';
+    };
+
+    btnResetTotal.onclick = () => {
+      if (!confirmacionTotalPendiente) {
+        confirmacionTotalPendiente = true;
+        btnResetTotal.classList.add('confirmando');
+        btnResetTotal.textContent = '⚠️ ¿Seguro? Apretá de nuevo para confirmar';
+        msgReinicio.textContent = 'Se borrarán todas tus monedas, objetos y el jugador guardado.';
+        return;
+      }
+
+      clearInterval(timerRotacion);
+      try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+      
+      JUGADORES = { ...JUGADORES_BASE };
+      listaIdsJugadores = Object.keys(JUGADORES);
+      mascotaActiva = null;
+      comida = 50; energia = 50; alegria = 80; monedas = 1500;
+      Object.keys(inventario).forEach(k => inventario[k].cantidad = (k==='mate'||k==='pelota') ? 1 : 0);
+
+      document.getElementById('custom-nombre').value = '';
+      document.getElementById('custom-dorsal').value = '';
+      document.getElementById('custom-foto').value = '';
+      document.getElementById('input-cargar-inicio').value = '';
+      document.getElementById('msg-inicio').textContent = '✅ Partida reiniciada de fábrica. ¡Elegí tu jugador!';
+
+      panelReinicio.classList.remove('abierta');
+      DOM.huevoPrincipal.style.display = 'none';
+      renderizarBotonesSeleccion();
+      DOM.pantallaSeleccion.style.display = 'flex';
+    };
+
+    // =========================================================================
+    // CÓDIGO CORTO Y SIMPLE PARA ABRIR DESDE TODOS LOS DISPOSITIVOS
+    // =========================================================================
+    function aplicarInventarioCompacto(invStr) {
+      ORDEN_INV.forEach((k, idx) => {
+        const ch = (invStr && invStr[idx]) ? invStr[idx] : '0';
+        const val = parseInt(ch, 36);
+        inventario[k].cantidad = isNaN(val) ? 0 : val;
+      });
+    }
+
+    function generarCodigoCorto() {
+      if (!mascotaActiva) return 'CICLON2014';
+      const j = JUGADORES[mascotaActiva] || JUGADORES['romagnoli'];
+      const invStr = ORDEN_INV.map(k => Math.min(35, Math.max(0, inventario[k].cantidad)).toString(36).toUpperCase()).join('');
+      let codigo = `CASLA-${j.dorsal}-${comida}-${energia}-${alegria}-${monedas}-${invStr}`;
+      if (mascotaActiva === 'custom') {
+        const alias = j.nombre.replace(/[^A-Z0-9]/g, '').slice(0, 10) || 'JUGADOR';
+        codigo += `-${alias}`;
+      }
+      return codigo;
+    }
+
+    function guardarPartida() {
+      const codigo = generarCodigoCorto();
+      try { localStorage.setItem(STORAGE_KEY, codigo); } catch(e) {}
+      return codigo;
+    }
+
+    function cargarPartida(raw) {
+      if (!raw) return false;
+      const texto = raw.trim();
+      const clave = texto.toUpperCase();
+
+      // 1. Claves rápidas temáticas (CICLON2014, BOEDO10, SANLORENZO, CUERVO)
+      if (CLAVES_RAPIDAS[clave]) {
+        const preset = CLAVES_RAPIDAS[clave];
+        comida = preset.c; energia = preset.e; alegria = preset.a; monedas = preset.m;
+        aplicarInventarioCompacto(preset.inv);
+        seleccionarMascota(preset.p, true);
+        DOM.msj.textContent = `🔑 ¡Clave ${clave} activada!`;
+        actualizarUI();
+        return true;
+      }
+
+      // 2. Código corto CASLA-<DORSAL>-<COMIDA>-<ENERGIA>-<ALEGRIA>-<MONEDAS>-<MOCHILA>[-<NOMBRE>]
+      if (clave.startsWith('CASLA-')) {
+        const p = clave.split('-');
+        if (p.length >= 6) {
+          const dorsal = p[1];
+          const c = parseInt(p[2], 10);
+          const e = parseInt(p[3], 10);
+          const a = parseInt(p[4], 10);
+          const m = parseInt(p[5], 10);
+          if ([c, e, a, m].some(n => isNaN(n))) return false;
+
+          comida = Math.max(0, Math.min(100, c));
+          energia = Math.max(0, Math.min(100, e));
+          alegria = Math.max(0, Math.min(100, a));
+          monedas = Math.max(0, m);
+          if (p[6]) aplicarInventarioCompacto(p[6]);
+
+          let idJugador = DORSAL_A_ID[dorsal];
+          if (!idJugador || p[7]) {
+            const nomCustom = p[7] || `JUGADOR ${dorsal}`;
+            JUGADORES['custom'] = {
+              id: 'custom', nombre: nomCustom, dorsal: dorsal, pos: 'Jugador ⚽',
+              img: `https://ui-avatars.com/api/?name=${encodeURIComponent(nomCustom)}&background=0f2964&color=fde047&size=150`
+            };
+            if (!listaIdsJugadores.includes('custom')) listaIdsJugadores.push('custom');
+            idJugador = 'custom';
+          }
+
+          seleccionarMascota(idJugador, true);
+          DOM.msj.textContent = '✅ ¡Mascota cargada con tu código corto!';
+          actualizarUI();
+          return true;
+        }
+      }
+
+      // 3. Compatibilidad con códigos anteriores en Base64
+      try {
+        const d = JSON.parse(atob(texto));
+        if (d.c !== undefined) comida = d.c;
+        if (d.e !== undefined) energia = d.e;
+        if (d.a !== undefined) alegria = d.a;
+        if (d.m !== undefined) monedas = d.m;
+        if (d.i) for (const k in d.i) if (inventario[k]) inventario[k].cantidad = d.i[k];
+        if (d.p && JUGADORES[d.p]) seleccionarMascota(d.p, true);
+        actualizarUI();
+        return true;
+      } catch(e) { return false; }
+    }
+
+    function cargarAuto() { try { const g = localStorage.getItem(STORAGE_KEY); if(g) cargarPartida(g); }catch(e){} }
+
+    function usarClaveRapida(clave) {
+      document.getElementById('input-cargar-inicio').value = clave;
+      cargarCodigoDesdeInicio();
+    }
+
+    function cargarCodigoDesdeInicio() {
+      const v = document.getElementById('input-cargar-inicio').value.trim();
+      const msgInicio = document.getElementById('msg-inicio');
+      if (v && cargarPartida(v)) { msgInicio.textContent = ''; }
+      else { msgInicio.textContent = '❌ Código inválido. Probá con CICLON2014.'; }
+    }
+    
+    document.getElementById('btn-guardado').onclick = () => {
+      document.getElementById('texto-exportar').value = guardarPartida();
+      document.getElementById('msg-guardado').textContent = 'Claves rápidas: CICLON2014, BOEDO10, SANLORENZO, CUERVO.';
+      document.getElementById('panel-guardado').classList.add('abierta');
+    };
+    document.getElementById('btn-cerrar-guardado').onclick = () => document.getElementById('panel-guardado').classList.remove('abierta');
+    document.getElementById('btn-copiar-codigo').onclick = () => {
+      const inp = document.getElementById('texto-exportar');
+      inp.select();
+      navigator.clipboard.writeText(inp.value);
+      document.getElementById('msg-guardado').textContent = '✅ ¡Código corto copiado!';
+    };
+    document.getElementById('btn-cargar-codigo').onclick = () => {
+      if (cargarPartida(document.getElementById('texto-importar').value.trim())) {
+        document.getElementById('texto-importar').value = '';
+        document.getElementById('panel-guardado').classList.remove('abierta');
+      } else {
+        document.getElementById('msg-guardado').textContent = '❌ Código inválido. Probá CICLON2014 o CASLA-10-...';
+      }
+    };
+
+    document.getElementById('btn-tienda').onclick = () => document.getElementById('panel-tienda').classList.add('abierta');
+    document.getElementById('btn-cerrar-tienda').onclick = () => document.getElementById('panel-tienda').classList.remove('abierta');
+    document.querySelectorAll('.btn-comprar').forEach(b => b.onclick = (e) => { const id = e.currentTarget.dataset.id; const costo = Number(e.currentTarget.dataset.costo); if(monedas>=costo) { monedas-=costo; inventario[id].cantidad++; sndGolCancha(); actualizarUI(); } });
+    document.querySelectorAll('.btn-tab').forEach(btn => btn.onclick = () => { document.querySelectorAll('.btn-tab').forEach(b=>b.classList.remove('activa')); document.querySelectorAll('.tienda-lista').forEach(l=>l.classList.remove('activa')); btn.classList.add('activa'); document.getElementById(btn.id.replace('tab-', 'lista-')).classList.add('activa'); });
+
+    // =========================================================================
+    // MINIJUEGOS
+    // =========================================================================
+    function abrirPanel(id) { if(energia<20 || alegria<=30) return actualizarUI(); document.getElementById(id).classList.add('abierta'); }
+    function cerrarPanel(id) { document.getElementById(id).classList.remove('abierta'); actualizarUI(); }
+
+    // FÚTBOL
+    let estPar={gC:0,gR:0,t:0}, estPen={rol:'patear',tiro:0,res:[]}, estTl={tiro:0,pos:50,dir:1,mov:false,id:null};
+    const vM=document.getElementById('vista-futbol-menu'), vPa=document.getElementById('vista-partido'), vPe=document.getElementById('vista-penales'), vTl=document.getElementById('vista-tiro-libre');
+    function showFut(v) { cancelAnimationFrame(estTl.id); [vM,vPa,vPe,vTl].forEach(el=>el.classList.remove('activa')); v.classList.add('activa'); }
+    
+    document.getElementById('btn-futbol').onclick = () => { abrirPanel('panel-futbol'); showFut(vM); document.getElementById('cantico-hinchada').classList.remove('activo'); };
+    document.getElementById('btn-cerrar-futbol').onclick = () => cerrarPanel('panel-futbol');
+    [document.getElementById('btn-volver-menu-partido'), document.getElementById('btn-volver-menu-penales'), document.getElementById('btn-volver-menu-tl')].forEach(b=>b.onclick=()=>showFut(vM));
+
+    document.getElementById('btn-elegir-partido').onclick = () => { estPar={gC:0,gR:0,t:0}; document.getElementById('partido-marcador').textContent='0 - 0'; document.getElementById('partido-relato').textContent='¡Elegí jugada!'; document.getElementById('partido-acciones').style.display='flex'; document.getElementById('btn-volver-menu-partido').style.display='none'; showFut(vPa); };
+    document.querySelectorAll('.btn-jugada').forEach(b=>b.onclick=(e)=>{
+      if(estPar.t>=3) return; estPar.t++; const az=Math.random(); let txt='';
+      if(e.target.dataset.jugada==='gambeta') { if(az<0.4){estPar.gC++; monedas+=10; sndGolCancha(); txt='⚽ ¡GOLAZO!';} else{estPar.gR++; sndGolCancha(); txt='⚠️ Perdiste.';} }
+      else if(e.target.dataset.jugada==='pase') { if(az<0.45){estPar.gC++; monedas+=10; sndGolCancha(); txt='⚽ ¡Pase y GOL!';} else{estPar.gR++; sndGolCancha(); txt='⚠️ Cortaron.';} }
+      else { if(az<0.35){estPar.gC++; monedas+=10; sndGolCancha(); txt='🚀 ¡BOMBAZO!';} else{estPar.gR++; sndGolCancha(); txt='🧤 Atajó arquero.';} }
+      document.getElementById('partido-marcador').textContent = estPar.gC+' - '+estPar.gR;
+      if(estPar.t>=3){ document.getElementById('partido-acciones').style.display='none'; document.getElementById('btn-volver-menu-partido').style.display='block'; energia=Math.max(0,energia-15); alegria=Math.min(100,alegria+20); txt+=' Final.'; animarSalto(); actualizarUI(); }
+      document.getElementById('partido-relato').textContent=txt;
+    });
+
+    document.getElementById('btn-elegir-penales').onclick = () => iniciarPenal('patear');
+    document.getElementById('btn-elegir-atajar-penal').onclick = () => iniciarPenal('atajar');
+    function iniciarPenal(rol) { estPen={rol:rol,tiro:0,res:[]}; document.getElementById('penales-rol-badge').textContent=rol.toUpperCase(); document.getElementById('tanda-bolitas').textContent='⚪ ⚪ ⚪ ⚪ ⚪'; document.getElementById('arquero-sprite').style.cssText='left:50%;top:72%'; document.getElementById('pelota-penal').style.cssText='left:50%;top:118%'; document.getElementById('penales-acciones').style.display='grid'; document.getElementById('btn-volver-menu-penales').style.display='none'; document.getElementById('penales-relato').textContent='¡Penal 1!'; showFut(vPe); }
+    const arqC = {'izq-arriba':{l:'18%',t:'22%'},'der-arriba':{l:'82%',t:'22%'},'centro':{l:'50%',t:'52%'},'izq-abajo':{l:'18%',t:'78%'},'der-abajo':{l:'82%',t:'78%'}};
+    document.querySelectorAll('.btn-penal-dir').forEach(b=>b.onclick=(e)=>{
+      if(estPen.tiro>=5) return; const dU=e.target.dataset.dir; let dT, dA, ex; const dirs=Object.keys(arqC);
+      if(estPen.rol==='patear'){ dT=dU; dA = Math.random()<0.6?dU:dirs.find(x=>x!==dU); ex = dT!==dA; } else { dA=dU; dT = Math.random()<0.2?dU:dirs.find(x=>x!==dU); ex = dA===dT; }
+      document.getElementById('arquero-sprite').style.cssText=`left:${arqC[dA].l};top:${arqC[dA].t}`; document.getElementById('pelota-penal').style.cssText=`left:${arqC[dT].l};top:${arqC[dT].t}`;
+      estPen.tiro++; estPen.res.push(ex);
+      if(ex){ monedas+=(estPen.rol==='patear'?10:2); } else { monedas=Math.max(0,monedas-100); }
+      sndGolCancha();
+      document.getElementById('tanda-bolitas').textContent=estPen.res.map(r=>r?'✅':'❌').join(' ') + ' ⚪'.repeat(5-estPen.tiro); actualizarUI();
+      setTimeout(()=>{ if(estPen.tiro<5){ document.getElementById('arquero-sprite').style.cssText='left:50%;top:72%'; document.getElementById('pelota-penal').style.cssText='left:50%;top:118%'; document.getElementById('penales-relato').textContent='Penal '+(estPen.tiro+1); } else { document.getElementById('penales-acciones').style.display='none'; document.getElementById('btn-volver-menu-penales').style.display='block'; energia=Math.max(0,energia-10); alegria=Math.min(100,alegria+20); document.getElementById('penales-relato').textContent='Fin.'; animarSalto(); actualizarUI(); } }, 1000);
+    });
+
+    document.getElementById('btn-elegir-tiro-libre').onclick = () => { estTl={tiro:0,pos:50,dir:1,mov:true}; document.getElementById('tl-bolitas').textContent='⚪ ⚪ ⚪'; document.getElementById('arquero-tl').style.cssText='left:50%;top:72%'; document.getElementById('pelota-tl').style.cssText='left:50%;top:118%'; document.getElementById('btn-patear-tl').style.display='block'; document.getElementById('btn-volver-menu-tl').style.display='none'; document.getElementById('tl-relato').textContent='¡Tiro libre!'; showFut(vTl); loopTl(); };
+    function loopTl() { if(!estTl.mov) return; estTl.pos+=estTl.dir*3; if(estTl.pos>98){estTl.pos=98;estTl.dir=-1;} if(estTl.pos<2){estTl.pos=2;estTl.dir=1;} document.getElementById('cursor-tl').style.left=estTl.pos+'%'; estTl.id=requestAnimationFrame(loopTl); }
+    document.getElementById('btn-patear-tl').onclick = () => { if(!estTl.mov) return; estTl.mov=false; estTl.tiro++; const p=estTl.pos; let g=false; if((p>17&&p<27)||(p>73&&p<83))g=true; sndGolCancha(); if(g){ document.getElementById('pelota-tl').style.cssText=`left:${p<50?'14%':'86%'};top:20%`; monedas+=10; document.getElementById('tl-relato').textContent='⚽ GOL!'; } else { document.getElementById('pelota-tl').style.cssText='left:50%;top:45%'; document.getElementById('tl-relato').textContent='❌ Fuera.'; } document.getElementById('tl-bolitas').textContent='⚽'.repeat(g?1:0)+'❌'.repeat(!g?1:0)+' ⚪'.repeat(3-estTl.tiro); actualizarUI(); setTimeout(()=>{ if(estTl.tiro<3){ document.getElementById('arquero-tl').style.cssText='left:50%;top:72%'; document.getElementById('pelota-tl').style.cssText='left:50%;top:118%'; estTl.mov=true; loopTl(); } else { document.getElementById('btn-patear-tl').style.display='none'; document.getElementById('btn-volver-menu-tl').style.display='block'; energia=Math.max(0,energia-10); alegria=Math.min(100,alegria+20); document.getElementById('tl-relato').textContent='Fin.'; animarSalto(); actualizarUI(); } }, 1000); };
+
+    // POLI LADRÓN
+    let poliJ={act:false, lad:{r:6,c:0,vx:0,vy:6}, pol:[{r:0,c:6,vx:6,vy:0},{r:3,c:6,vx:6,vy:3}], mur:[{r:1,c:1},{r:1,c:2},{r:4,c:3},{r:4,c:4}], ll:[{r:0,c:3,ok:false},{r:2,c:1,ok:false},{r:6,c:6,ok:false}], col:0, id:null, tId:null };
+    const cvP = document.getElementById('canvas-poli'), cxP = cvP.getContext('2d');
+    function drawPoli() { if(!poliJ.act) return; poliJ.lad.vx+=(poliJ.lad.c-poliJ.lad.vx)*0.3; poliJ.lad.vy+=(poliJ.lad.r-poliJ.lad.vy)*0.3; poliJ.pol.forEach(p=>{p.vx+=(p.c-p.vx)*0.2;p.vy+=(p.r-p.vy)*0.2;}); cxP.fillStyle='#111827'; cxP.fillRect(0,0,294,196); const cW=42, cH=28; for(let r=0;r<7;r++){for(let c=0;c<7;c++){ cxP.fillStyle=(r+c)%2===0?'#1e293b':'#172033'; cxP.fillRect(c*cW+1,r*cH+1,cW-2,cH-2); if(poliJ.mur.some(m=>m.r===r&&m.c===c)){cxP.fillStyle='#090d16'; cxP.fillRect(c*cW+2,r*cH+2,cW-4,cH-4);} }} cxP.fillStyle=poliJ.col>=3?'#16a34a':'#991b1b'; cxP.fillRect(0,0,24,20); poliJ.ll.forEach(k=>{if(!k.ok){cxP.fillStyle='#facc15'; cxP.beginPath(); cxP.arc(k.c*cW+cW/2, k.r*cH+cH/2, 4, 0, 7); cxP.fill();}}); cxP.fillStyle='#1f2937'; cxP.beginPath(); cxP.arc(poliJ.lad.vx*cW+cW/2, poliJ.lad.vy*cH+cH/2, 9, 0, 7); cxP.fill(); cxP.fillStyle='#60a5fa'; poliJ.pol.forEach(p=>{cxP.beginPath(); cxP.arc(p.vx*cW+cW/2, p.vy*cH+cH/2, 10, 0, 7); cxP.fill();}); poliJ.id=requestAnimationFrame(drawPoli); }
+    document.getElementById('btn-poli-ladron').onclick = () => { abrirPanel('panel-poli'); poliJ={act:true, lad:{r:6,c:0,vx:0,vy:6}, pol:[{r:0,c:6,vx:6,vy:0},{r:3,c:6,vx:6,vy:3}], mur:[{r:1,c:1},{r:1,c:2},{r:4,c:3},{r:4,c:4},{r:5,c:5}], ll:[{r:0,c:3,ok:false},{r:2,c:1,ok:false},{r:6,c:6,ok:false}], col:0, id:requestAnimationFrame(drawPoli), tId:setInterval(()=>{if(!poliJ.act)return; poliJ.pol.forEach(p=>{const op=[{r:p.r-1,c:p.c},{r:p.r+1,c:p.c},{r:p.r,c:p.c-1},{r:p.r,c:p.c+1}].filter(x=>x.r>=0&&x.r<7&&x.c>=0&&x.c<7&&!poliJ.mur.some(m=>m.r===x.r&&m.c===x.c)); if(op.length>0){const h=op[Math.floor(Math.random()*op.length)]; p.r=h.r; p.c=h.c;}}); if(poliJ.pol.some(p=>p.r===poliJ.lad.r&&p.c===poliJ.lad.c)) finPoli(false);}, 700)}; document.getElementById('poli-controles').style.display='grid'; document.getElementById('btn-reintentar-poli').style.display='none'; document.getElementById('poli-llaves').textContent='🔑 0/3'; };
+    document.getElementById('btn-cerrar-poli').onclick = () => { poliJ.act=false; clearInterval(poliJ.tId); cerrarPanel('panel-poli'); };
+    document.querySelectorAll('#poli-controles button').forEach(b=>b.onclick=(e)=>{ if(!poliJ.act)return; const d=e.target.dataset.mov; let nr=poliJ.lad.r, nc=poliJ.lad.c; if(d==='arriba')nr--; if(d==='abajo')nr++; if(d==='izq')nc--; if(d==='der')nc++; if(nr>=0&&nr<7&&nc>=0&&nc<7&&!poliJ.mur.some(m=>m.r===nr&&m.c===nc)){poliJ.lad.r=nr;poliJ.lad.c=nc; poliJ.ll.forEach(k=>{if(!k.ok&&k.r===nr&&k.c===nc){k.ok=true;poliJ.col++;sndGolCancha();document.getElementById('poli-llaves').textContent=`🔑 ${poliJ.col}/3`;}}); if(poliJ.pol.some(p=>p.r===nr&&p.c===nc)) finPoli(false); if(poliJ.col>=3&&nr===0&&nc===0)finPoli(true); } });
+    function finPoli(g) { poliJ.act=false; clearInterval(poliJ.tId); document.getElementById('poli-controles').style.display='none'; document.getElementById('btn-reintentar-poli').style.display='block'; energia=Math.max(0,energia-12); sndGolCancha(); if(g){monedas+=35;alegria=Math.min(100,alegria+25);animarSalto();}else{monedas=Math.max(0,monedas-50);} actualizarUI(); }
+    document.getElementById('btn-reintentar-poli').onclick = document.getElementById('btn-poli-ladron').onclick;
+
+    // AUTOS RUTA
+    let autJ={act:false,carril:1,jx:147,vel:3.6,dist:0,obs:[],t:0,id:null,lt:0}; const cvA=document.getElementById('canvas-autos'), cxA=cvA.getContext('2d');
+    function drawAutos(ts) { if(!autJ.act)return; const dt=Math.min(0.05,(ts-(autJ.lt||ts))/1000); autJ.lt=ts; autJ.dist+=autJ.vel*dt*12; autJ.vel=Math.min(6, 3.6+(autJ.dist/500)*2); autJ.jx += ((30+(234/3)*(autJ.carril+0.5)) - autJ.jx)*0.2; autJ.t+=dt; if(autJ.t>1){autJ.t=0; autJ.obs.push({c:Math.floor(Math.random()*3),x:30+(234/3)*(Math.floor(Math.random()*3)+0.5),y:-40,v:1.1});} cxA.fillStyle='#1e293b'; cxA.fillRect(0,0,294,205); for(let i=autJ.obs.length-1;i>=0;i--){ let o=autJ.obs[i]; o.y+=autJ.vel*o.v*60*dt; cxA.fillStyle='#0284c7'; cxA.fillRect(o.x-12,o.y-20,24,40); if(Math.abs(o.x-autJ.jx)<22 && Math.abs(o.y-170)<35) return finAutos(false); if(o.y>250)autJ.obs.splice(i,1); } cxA.fillStyle='#0f2964'; cxA.fillRect(autJ.jx-12,150,24,40); document.getElementById('autos-distancia').textContent=`🏁 ${Math.floor(autJ.dist)}m`; if(autJ.dist>=500)return finAutos(true); autJ.id=requestAnimationFrame(drawAutos); }
+    document.getElementById('btn-autos').onclick = () => { abrirPanel('panel-autos'); autJ={act:true,carril:1,jx:147,vel:3.6,dist:0,obs:[],t:0,id:requestAnimationFrame(drawAutos),lt:0}; document.getElementById('autos-controles').style.display='grid'; document.getElementById('btn-reintentar-autos').style.display='none'; document.getElementById('autos-distancia').textContent='🏁 0m'; };
+    document.getElementById('btn-cerrar-autos').onclick = () => { autJ.act=false; cerrarPanel('panel-autos'); };
+    document.getElementById('btn-auto-izq').onclick = () => { if(autJ.act&&autJ.carril>0) autJ.carril--; }; document.getElementById('btn-auto-der').onclick = () => { if(autJ.act&&autJ.carril<2) autJ.carril++; };
+    function finAutos(g) { autJ.act=false; document.getElementById('autos-controles').style.display='none'; document.getElementById('btn-reintentar-autos').style.display='block'; energia=Math.max(0,energia-12); sndGolCancha(); if(g){monedas+=40;alegria=Math.min(100,alegria+25);animarSalto();}else{monedas=Math.max(0,monedas-40);} actualizarUI(); }
+    document.getElementById('btn-reintentar-autos').onclick = document.getElementById('btn-autos').onclick;
+
+    // CIRCUITO GT
+    let cirJ={act:false,ang:-Math.PI/2,des:0,tiem:34,giI:false,giD:false,pro:0,id:null,lt:0}; const cvC=document.getElementById('canvas-circuito'), cxC=cvC.getContext('2d');
+    function drawCir(ts) { if(!cirJ.act)return; const dt=Math.min(0.05,(ts-(cirJ.lt||ts))/1000); cirJ.lt=ts; cirJ.tiem-=dt; if(cirJ.giI)cirJ.des-=44*dt; else if(cirJ.giD)cirJ.des+=44*dt; else cirJ.des+=5*dt; cirJ.des=Math.max(-28,Math.min(28,cirJ.des)); const v = Math.abs(cirJ.des)>18?0.6:1.2; cirJ.ang+=1.4*v*dt; cirJ.pro+=1.4*v*dt; cxC.fillStyle='#15803d'; cxC.fillRect(0,0,294,205); cxC.strokeStyle='#1e293b'; cxC.lineWidth=36; cxC.beginPath(); cxC.ellipse(147,103,104,63,0,0,Math.PI*2); cxC.stroke(); const px=147+Math.cos(cirJ.ang)*(104+cirJ.des), py=103+Math.sin(cirJ.ang)*(63+cirJ.des); cxC.save(); cxC.translate(px,py); cxC.rotate(cirJ.ang+Math.PI); cxC.fillStyle='#dc2626'; cxC.fillRect(-7,-12,14,24); cxC.restore(); document.getElementById('circuito-tiempo').textContent=`⏱️ ${Math.max(0,cirJ.tiem).toFixed(1)}s`; if(cirJ.pro>=Math.PI*6)return finCir(true); if(cirJ.tiem<=0)return finCir(false); cirJ.id=requestAnimationFrame(drawCir); }
+    document.getElementById('btn-circuito').onclick = () => { abrirPanel('panel-circuito'); cirJ={act:true,ang:-Math.PI/2,des:0,tiem:34,giI:false,giD:false,pro:0,id:requestAnimationFrame(drawCir),lt:0}; document.getElementById('circuito-controles').style.display='grid'; document.getElementById('btn-reintentar-circuito').style.display='none'; };
+    document.getElementById('btn-cerrar-circuito').onclick = () => { cirJ.act=false; cerrarPanel('panel-circuito'); };
+    const bI=document.getElementById('btn-circuito-izq'), bD=document.getElementById('btn-circuito-der');
+    bI.onpointerdown=(e)=>{e.preventDefault();cirJ.giI=true;}; bI.onpointerup=bI.onpointerleave=()=>cirJ.giI=false; bD.onpointerdown=(e)=>{e.preventDefault();cirJ.giD=true;}; bD.onpointerup=bD.onpointerleave=()=>cirJ.giD=false;
+    function finCir(g) { cirJ.act=false; document.getElementById('circuito-controles').style.display='none'; document.getElementById('btn-reintentar-circuito').style.display='block'; energia=Math.max(0,energia-12); sndGolCancha(); if(g){monedas+=45;alegria=Math.min(100,alegria+25);animarSalto();}else{monedas=Math.max(0,monedas-40);} actualizarUI(); }
+    document.getElementById('btn-reintentar-circuito').onclick = document.getElementById('btn-circuito').onclick;
+
+    // ESCONDIDAS
+    let escJ={act:false,ronda:1,seg:5,tId:null};
+    document.getElementById('btn-escondidas').onclick = () => { abrirPanel('panel-escondidas'); startEsc(); };
+    function startEsc(){ clearInterval(escJ.tId); escJ={act:true,ronda:1,seg:5,tId:setInterval(()=>{escJ.seg--;document.getElementById('escondidas-tiempo').textContent=`⏱️ ${Math.max(0,escJ.seg)}s`;if(escJ.seg<=0)finEsc(false);},1000)}; document.getElementById('escondidas-ronda').textContent='🎯 Ronda 1/3'; document.getElementById('escondidas-tiempo').textContent='⏱️ 5s'; document.getElementById('btn-reintentar-escondidas').style.display='none'; document.querySelectorAll('.btn-escondite').forEach(b=>{b.style.background='#fff';b.disabled=false;}); }
+    document.getElementById('btn-cerrar-escondidas').onclick = () => { escJ.act=false; clearInterval(escJ.tId); cerrarPanel('panel-escondidas'); };
+    document.querySelectorAll('.btn-escondite').forEach(b=>b.onclick=(e)=>{ if(!escJ.act)return; escJ.act=false; clearInterval(escJ.tId); document.querySelectorAll('.btn-escondite').forEach(x=>x.disabled=true); e.currentTarget.style.background='#dbeafe'; sndGolCancha(); if(Math.random()<0.3){ setTimeout(()=>finEsc(false), 800); } else { monedas+=5; e.currentTarget.style.background='#dcfce7'; actualizarUI(); if(escJ.ronda<3){ escJ.ronda++; setTimeout(()=>{escJ.act=true;escJ.seg=5;document.getElementById('escondidas-ronda').textContent=`🎯 Ronda ${escJ.ronda}/3`;document.querySelectorAll('.btn-escondite').forEach(x=>{x.style.background='#fff';x.disabled=false;}); escJ.tId=setInterval(()=>{escJ.seg--;document.getElementById('escondidas-tiempo').textContent=`⏱️ ${Math.max(0,escJ.seg)}s`;if(escJ.seg<=0)finEsc(false);},1000);}, 1000); } else { setTimeout(()=>finEsc(true), 800); } } });
+    function finEsc(g){ escJ.act=false; clearInterval(escJ.tId); document.getElementById('btn-reintentar-escondidas').style.display='block'; energia=Math.max(0,energia-10); sndGolCancha(); if(g){monedas+=30;alegria=Math.min(100,alegria+25);animarSalto();}else{monedas=Math.max(0,monedas-40);} actualizarUI(); }
+    document.getElementById('btn-reintentar-escondidas').onclick = startEsc;
+
+    // INICIO APP
+    cargarAuto();
+  </script>
+</body>
+</html>
